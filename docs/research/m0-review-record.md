@@ -24,6 +24,9 @@ These checks validate data and links; they do not execute proposed semantics. So
 
 ## GitHub automated review
 
+[Codex P2: claimant-side requirement mutations](https://github.com/ajfisher/wayline/pull/3#discussion_r4324228613), raised against `3a81cd2d940ced60616644e9bf04098b25584157`, identified asymmetric requirement tests. Added isolated locator and current-context control/policy-source changes, locator subject and cross-kind changes, and a separate criterion fixture varying owner/ID/revision independently at locator, current context and decision scope. The contract is unchanged; future replay must validate the complete three-way binding. QA completed a focused read-only recheck with no finding. Local integrity validation exited 0 for nine JSON fixtures and 120 matrix cases, including all mutation paths, explicit mismatch assertions, preserved approvals and local links; diff whitespace passed. Renew current-head review after these coverage additions.
+
+
 [Codex P2: equal-revision withdrawal boundary](https://github.com/ajfisher/wayline/pull/3#discussion_r4324184505), raised against `bdd1c89163ba996cd47370d7864ae2b811f9cc51`, identified that an incorrect greater-than-or-equal comparison could pass the corpus. Added an isolated withdrawal-equals-approval case expecting no accepted revocation and a preserved valid approval. The strict greater-than proposal is unchanged. QA completed a focused read-only recheck with no finding. Local validation exited 0 for the unchanged eight-file corpus now containing 99 matrix cases, including the exact equality and preservation assertions; diff whitespace passed. Renew current-head automated review after this boundary addition.
 
 

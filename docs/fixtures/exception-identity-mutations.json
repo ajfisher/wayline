@@ -481,11 +481,213 @@
         "expected": {
           "requirement_satisfied": false
         }
+      },
+      {
+        "id": "locator-control-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "requirement-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-policy-source-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "policy_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-policy-source-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "policy_ref",
+              "commit"
+            ],
+            "value": "5555555555555555555555555555555555555555"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-policy-source-path",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "policy_ref",
+              "path"
+            ],
+            "value": ".github/other-policy.yml"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-control-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "requirement-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-policy-source-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "policy_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-policy-source-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "policy_ref",
+              "commit"
+            ],
+            "value": "5555555555555555555555555555555555555555"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-policy-source-path",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "policy_ref",
+              "path"
+            ],
+            "value": ".github/other-policy.yml"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-subject-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "subject",
+              "repo"
+            ],
+            "value": "example/other-source"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-subject-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "subject",
+              "commit"
+            ],
+            "value": "2222222222222222222222222222222222222222"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-requirement-kind",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref"
+            ],
+            "value": {
+              "kind": "criterion",
+              "repo": "example/synthetic",
+              "id": "requirement-qa",
+              "revision": 1
+            }
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
       }
     ]
   },
   "expected": {
-    "case_count": 22,
+    "case_count": 33,
     "independent_mutations": true
   }
 }

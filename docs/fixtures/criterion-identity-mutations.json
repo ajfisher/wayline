@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "id": "criterion-identity-mutations",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate.test.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate.test.js",
+      "limitation": "Source motivates independent invariant/evidence checks; revisioned Wayline criterion exceptions are new proposals."
+    }
+  ],
+  "inputs": {
+    "baseline": {
+      "target": {
+        "repo": "example/synthetic",
+        "commit": "1111111111111111111111111111111111111111"
+      },
+      "requirement_context": {
+        "goal_ref": {
+          "repo": "example/synthetic",
+          "id": "goal-1",
+          "revision": 1
+        },
+        "requirement_ref": {
+          "kind": "criterion",
+          "repo": "example/synthetic",
+          "id": "criterion-1",
+          "revision": 1
+        },
+        "policy_revision": "synthetic-policy@1",
+        "exception_authority": "domain-owner"
+      },
+      "reference": {
+        "version": 1,
+        "owner_repo": "example/synthetic",
+        "id": "reference-approved",
+        "type": "none",
+        "subject": {
+          "repo": "example/synthetic",
+          "commit": "1111111111111111111111111111111111111111"
+        },
+        "locator": {
+          "reason": "Synthetic approved exception",
+          "requirement_ref": {
+            "kind": "criterion",
+            "repo": "example/synthetic",
+            "id": "criterion-1",
+            "revision": 1
+          },
+          "decision_ref": {
+            "repo": "example/synthetic",
+            "id": "decision-1",
+            "revision": 2
+          }
+        }
+      },
+      "available": [
+        {
+          "type": "decision",
+          "repo": "example/synthetic",
+          "id": "decision-1",
+          "revision": 2,
+          "status": "approved",
+          "authority": "domain-owner",
+          "authorisation_verified": true,
+          "scope": {
+            "subject": {
+              "repo": "example/synthetic",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "goal_ref": {
+              "repo": "example/synthetic",
+              "id": "goal-1",
+              "revision": 1
+            },
+            "requirement_ref": {
+              "kind": "criterion",
+              "repo": "example/synthetic",
+              "id": "criterion-1",
+              "revision": 1
+            },
+            "policy_revision": "synthetic-policy@1"
+          }
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "approved-criterion-baseline",
+        "mutations": [],
+        "expected": {
+          "requirement_satisfied": true
+        }
+      },
+      {
+        "id": "locator-criterion-repo",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-criterion-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "criterion-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "locator-criterion-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "requirement_ref",
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-criterion-repo",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-criterion-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "criterion-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-context-criterion-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "requirement_context",
+              "requirement_ref",
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "decision-scope-criterion-repo",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "decision-scope-criterion-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "criterion-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "decision-scope-criterion-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      }
+    ]
+  },
+  "expected": {
+    "case_count": 10,
+    "three_way_requirement_binding": true
+  }
+}
