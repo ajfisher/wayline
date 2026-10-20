@@ -4,7 +4,7 @@ Status: proposed evaluation inputs, not an implemented evaluator or historical g
 
 Each `.json` file is standalone valid JSON with integer `version: 1`, `id`, `status: synthetic`, `source_refs`, `inputs` and `expected`. `source_refs` holds real repository/commit/object provenance only. Everything inside `inputs` and `expected` is invented, including all `example/synthetic` identifiers, hashes, costs, timestamps and decisions. No fixture requires live network access or private data. Resolver cases are isolated alternative worlds: repeated synthetic reference IDs across cases are never merged. Within one world all evidence definitions share a repository namespace and are immutable.
 
-`expected` is a set of required assertions for a future harness, not the full wire shape of CLI output. Arrays of expected IDs are exact sets unless explicitly ordered. Cases with `patch` shallowly replace fields in their file's `inputs.defaults`; `events` are applied in the given order and `expected` describes the final snapshot unless checkpoints are explicitly listed. Resolver cases supply synthetic `available` objects as the entire offline source store. No lookup outside that store is allowed. The fixture envelope is intentionally not a comprehensive protocol schema.
+`expected` is a set of required assertions for a future harness, not the full wire shape of CLI output. Arrays of expected IDs are exact sets unless explicitly ordered. Cases with `patch` shallowly replace fields in their file's `inputs.defaults`; `events` are applied in the given order and `expected` describes the final snapshot unless checkpoints are explicitly listed. For exception-identity-mutations, deep-copy inputs.baseline for each case, then apply its ordered mutations. A path is an array of exact object keys/array indices starting at the baseline root; replace requires an existing path and remove deletes it. A malformed mutation fails fixture loading. Compare the case expected assertions using only the mutated baseline; cases never accumulate changes. Resolver cases supply synthetic `available` objects as the entire offline source store. No lookup outside that store is allowed. The fixture envelope is intentionally not a comprehensive protocol schema.
 
 | File | Intended proof |
 | --- | --- |
@@ -12,6 +12,7 @@ Each `.json` file is standalone valid JSON with integer `version: 1`, `id`, `sta
 | `3fc-refinement.json` | Iterative findings, exact-head invalidation, cumulative history and since-checkpoint view; current review still may have findings. |
 | `market-radar-bounded.json` | Partial output is not completion; retries consume attempts/spend, leave explicit incomplete items and stop within authority. |
 | `evidence-adversarial.json` | Orthogonal reference/result/provenance/correspondence states, including missing/unavailable/stale/mismatched and explicit absence. |
+| `exception-identity-mutations.json` | One-field-at-a-time exception identity/authority rejection, with a positive baseline. |
 | `identity-and-revisions.json` | Repository-wide ID collision, immutable locator changes and record owner versus evidence subject. |
 | `gate-refresh.json` | Independent review/CI, combined assessment, failure precedence, order independence, evidence revocation, changed-head race and unknown visibility. |
 

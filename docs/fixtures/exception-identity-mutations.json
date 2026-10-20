@@ -1,0 +1,491 @@
+{
+  "version": 1,
+  "id": "exception-identity-mutations",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate.test.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate.test.js",
+      "limitation": "Source motivates isolated trust/currency negatives; Wayline exception identities are new proposals."
+    }
+  ],
+  "inputs": {
+    "baseline": {
+      "target": {
+        "repo": "example/synthetic",
+        "commit": "1111111111111111111111111111111111111111"
+      },
+      "requirement_context": {
+        "goal_ref": {
+          "repo": "example/synthetic",
+          "id": "goal-1",
+          "revision": 1
+        },
+        "requirement_ref": {
+          "kind": "policy-control",
+          "id": "requirement-qa",
+          "policy_ref": {
+            "repo": "example/synthetic",
+            "commit": "4444444444444444444444444444444444444444",
+            "path": ".github/review-policy.yml"
+          }
+        },
+        "policy_revision": "synthetic-policy@1",
+        "exception_authority": "domain-owner"
+      },
+      "reference": {
+        "version": 1,
+        "owner_repo": "example/synthetic",
+        "id": "reference-approved",
+        "type": "none",
+        "subject": {
+          "repo": "example/synthetic",
+          "commit": "1111111111111111111111111111111111111111"
+        },
+        "locator": {
+          "reason": "Synthetic approved exception",
+          "requirement_ref": {
+            "kind": "policy-control",
+            "id": "requirement-qa",
+            "policy_ref": {
+              "repo": "example/synthetic",
+              "commit": "4444444444444444444444444444444444444444",
+              "path": ".github/review-policy.yml"
+            }
+          },
+          "decision_ref": {
+            "repo": "example/synthetic",
+            "id": "decision-1",
+            "revision": 2
+          }
+        }
+      },
+      "available": [
+        {
+          "type": "decision",
+          "repo": "example/synthetic",
+          "id": "decision-1",
+          "revision": 2,
+          "status": "approved",
+          "authority": "domain-owner",
+          "authorisation_verified": true,
+          "scope": {
+            "subject": {
+              "repo": "example/synthetic",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "goal_ref": {
+              "repo": "example/synthetic",
+              "id": "goal-1",
+              "revision": 1
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            },
+            "policy_revision": "synthetic-policy@1"
+          }
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "approved-baseline",
+        "mutations": [],
+        "expected": {
+          "requirement_satisfied": true
+        }
+      },
+      {
+        "id": "decision-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "decision_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "decision-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "decision_ref",
+              "id"
+            ],
+            "value": "decision-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "decision-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "reference",
+              "locator",
+              "decision_ref",
+              "revision"
+            ],
+            "value": 3
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "goal-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "goal_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "goal-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "goal_ref",
+              "id"
+            ],
+            "value": "goal-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "goal-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "goal_ref",
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "control-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "requirement-other"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "policy-source-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "policy_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "policy-source-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "policy_ref",
+              "commit"
+            ],
+            "value": "5555555555555555555555555555555555555555"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "policy-source-path",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "requirement_ref",
+              "policy_ref",
+              "path"
+            ],
+            "value": ".github/other-policy.yml"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "subject-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "subject",
+              "repo"
+            ],
+            "value": "example/other-source"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "subject-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "subject",
+              "commit"
+            ],
+            "value": "2222222222222222222222222222222222222222"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "policy-snapshot",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "scope",
+              "policy_revision"
+            ],
+            "value": "synthetic-policy@2"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "authority",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "authority"
+            ],
+            "value": "unauthorised-worker"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "unverified-authorisation",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "authorisation_verified"
+            ],
+            "value": false
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "null-authorisation",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "authorisation_verified"
+            ],
+            "value": null
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "pending-decision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "status"
+            ],
+            "value": "pending"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "revoked-decision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "available",
+              0,
+              "status"
+            ],
+            "value": "revoked"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-target-repository",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "target",
+              "repo"
+            ],
+            "value": "example/other-source"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "current-target-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "target",
+              "commit"
+            ],
+            "value": "2222222222222222222222222222222222222222"
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "missing-authorisation",
+        "mutations": [
+          {
+            "op": "remove",
+            "path": [
+              "available",
+              0,
+              "authorisation_verified"
+            ]
+          }
+        ],
+        "expected": {
+          "requirement_satisfied": false
+        }
+      }
+    ]
+  },
+  "expected": {
+    "case_count": 22,
+    "independent_mutations": true
+  }
+}
