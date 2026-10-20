@@ -35,6 +35,12 @@
         "app_id": 42,
         "minimum_prefix_length": 10,
         "format": "synthetic-clean-v1"
+      },
+      "requirement_context": {
+        "requirement_id": "requirement-qa",
+        "goal_revision": 1,
+        "policy_revision": "synthetic-policy@1",
+        "exception_authority": "domain-owner"
       }
     },
     "cases": [
@@ -713,7 +719,12 @@
           },
           "locator": {
             "reason": "Claimant proposes no deployment applicability.",
-            "decision_ref": "decision-1"
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 1
+            },
+            "requirement_id": "requirement-qa"
           },
           "owner_repo": "example/synthetic"
         },
@@ -721,7 +732,18 @@
           {
             "type": "decision",
             "id": "decision-1",
-            "status": "pending"
+            "status": "pending",
+            "repo": "example/synthetic",
+            "revision": 1,
+            "scope": {
+              "requirement_id": "requirement-qa",
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "goal_revision": 1,
+              "policy_revision": "synthetic-policy@1"
+            }
           }
         ],
         "expected": {
@@ -860,11 +882,276 @@
           "provenance": "verified",
           "correspondence": "unknown"
         }
+      },
+      {
+        "id": "explicit-none-approved",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_id": "requirement-qa"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "requirement_id": "requirement-qa",
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "goal_revision": 1,
+              "policy_revision": "synthetic-policy@1"
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "matched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": true
+        }
+      },
+      {
+        "id": "none-missing-pinned-revision",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 1
+            },
+            "requirement_id": "requirement-qa"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "requirement_id": "requirement-qa",
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "goal_revision": 1,
+              "policy_revision": "synthetic-policy@1"
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "unknown",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "unverified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-requirement",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_id": "requirement-qa"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "requirement_id": "requirement-other",
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "goal_revision": 1,
+              "policy_revision": "synthetic-policy@1"
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-snapshot",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_id": "requirement-qa"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "requirement_id": "requirement-qa",
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "2222222222222222222222222222222222222222"
+              },
+              "goal_revision": 1,
+              "policy_revision": "synthetic-policy@1"
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-superseded-approval",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_id": "requirement-qa"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "requirement_id": "requirement-qa",
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "goal_revision": 1,
+              "policy_revision": "synthetic-policy@1"
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true,
+            "superseded_by": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 3
+            }
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "matched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
       }
     ]
   },
   "expected": {
-    "case_count": 19,
+    "case_count": 24,
     "all_cases_offline": true,
     "plain_PASS_is_proof": false
   }
