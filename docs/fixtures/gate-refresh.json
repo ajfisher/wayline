@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "id": "gate-refresh",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "a13813f4e578670cc6e0190fe87e9d36d744e9cb",
+      "path": "scripts/review-gate/events.mjs",
+      "url": "https://github.com/ajfisher/3fc/blob/a13813f4e578670cc6e0190fe87e9d36d744e9cb/scripts/review-gate/events.mjs"
+    },
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate/evaluate.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/evaluate.js"
+    },
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate/github.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/github.js"
+    }
+  ],
+  "inputs": {
+    "defaults": {
+      "subject": {
+        "repo": "example/synthetic",
+        "commit": "1111111111111111111111111111111111111111"
+      },
+      "goal_revision": 1,
+      "policy_revision": "synthetic-policy@1",
+      "mode": "observe",
+      "required": {
+        "ci": true,
+        "review": true,
+        "claim_ids": [
+          "claim-1"
+        ],
+        "decision_ids": [],
+        "semantic_coverage": true
+      },
+      "claims": [
+        {
+          "id": "claim-1",
+          "correspondence": "supports",
+          "method": "authorised-human",
+          "commit": "1111111111111111111111111111111111111111"
+        }
+      ],
+      "execution_authority": {
+        "merge": false
+      },
+      "collection_complete": true
+    },
+    "cases": [
+      {
+        "id": "review-then-ci",
+        "events": [
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          }
+        ],
+        "expected": {
+          "outcome": "pass",
+          "review_currency": "current",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "ci-then-review",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pass",
+          "review_currency": "current",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "clean-review-failed-ci",
+        "events": [
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "failure",
+            "run_attempt": 1
+          }
+        ],
+        "expected": {
+          "outcome": "blocked",
+          "review_currency": "current",
+          "enforced": false,
+          "publication": "would-block",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "missing-ci",
+        "events": [
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "review_currency": "current",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "receipt-edited",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "review-edited",
+            "commit": "1111111111111111111111111111111111111111"
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "review_currency": "unknown",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "receipt-deleted",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "review-deleted",
+            "commit": "1111111111111111111111111111111111111111"
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "review_currency": "missing",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "head-race",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "collect-assessment",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          {
+            "kind": "head-changed",
+            "commit": "2222222222222222222222222222222222222222"
+          },
+          {
+            "kind": "publish-assessment",
+            "commit": "1111111111111111111111111111111111111111"
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "invalidated_subjects": [
+            "1111111111111111111111111111111111111111"
+          ],
+          "published_current_pass": false,
+          "review_currency": "stale",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "unclassified-diff",
+        "patch": {
+          "unclassified_region_ids": [
+            "region-unknown"
+          ]
+        },
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "visible_unclassified_region_ids": [
+            "region-unknown"
+          ],
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "pending-human-decision",
+        "patch": {
+          "required": {
+            "ci": true,
+            "review": true,
+            "claim_ids": [
+              "claim-1"
+            ],
+            "decision_ids": [
+              "decision-1"
+            ]
+          },
+          "decisions": [
+            {
+              "id": "decision-1",
+              "status": "pending"
+            }
+          ]
+        },
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "pending_decision_ids": [
+            "decision-1"
+          ],
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "duplicate-events",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pass",
+          "assessment_count_for_final_snapshot": 1,
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "model-confidence",
+        "patch": {
+          "claims": [
+            {
+              "id": "claim-1",
+              "correspondence": "supports",
+              "method": "probabilistic-model",
+              "score": 0.99,
+              "commit": "1111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "supported_required_claim_ids": [],
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "incomplete-collection",
+        "patch": {
+          "collection_complete": false
+        },
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "configuration-error",
+        "patch": {
+          "policy_revision": null
+        },
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          }
+        ],
+        "expected": {
+          "outcome": "configuration-error",
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "same-head-rerun-pending",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "pending",
+            "run_attempt": 2
+          }
+        ],
+        "expected": {
+          "outcome": "pending",
+          "selected_run_attempt": 2,
+          "superseded_run_attempts": [
+            1
+          ],
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "same-head-rerun-failed",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "failure",
+            "run_attempt": 2
+          }
+        ],
+        "expected": {
+          "outcome": "blocked",
+          "selected_run_attempt": 2,
+          "superseded_run_attempts": [
+            1
+          ],
+          "merge_authorised": false
+        }
+      },
+      {
+        "id": "delayed-old-success",
+        "events": [
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "failure",
+            "run_attempt": 2
+          },
+          {
+            "kind": "review",
+            "commit": "1111111111111111111111111111111111111111",
+            "status": "completed",
+            "provenance": "verified",
+            "outstanding_findings": []
+          },
+          {
+            "kind": "ci",
+            "commit": "1111111111111111111111111111111111111111",
+            "execution": "success",
+            "run_attempt": 1
+          }
+        ],
+        "expected": {
+          "outcome": "blocked",
+          "selected_run_attempt": 2,
+          "superseded_run_attempts": [
+            1
+          ],
+          "merge_authorised": false
+        }
+      }
+    ]
+  },
+  "expected": {
+    "case_count": 16,
+    "order_independent_case_ids": [
+      "review-then-ci",
+      "ci-then-review"
+    ],
+    "review_is_only_one_gate_input": true
+  }
+}

@@ -13,6 +13,16 @@ The aim is to coordinate bounded coding-agent work while keeping the original go
 - [M0 discovery issue](https://github.com/ajfisher/wayline/issues/1)
 - [Notion research and decision hub](https://app.notion.com/p/3ff689c618c180f7baabe9d9b266c3ef)
 
+## M0 proposal for review
+
+- [Implementation extraction map](docs/research/extraction-map.md)
+- [v0 protocol proposal and unresolved decisions](docs/protocol/v0-proposal.md)
+- [Typed evidence references](docs/protocol/evidence-refs.md)
+- [Synthetic fixtures](docs/fixtures/README.md)
+- [Evaluation and M1 proof plan](docs/research/m0-evaluation-plan.md)
+
+These are proposals and future test cases, not implemented runtime guarantees.
+
 ## Intended first pilot
 
 Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in observation mode. Use 3FC and Timesheets as historical evaluation cases before extracting shared enforcement mechanics. Repo-specific product code, secrets and confidential data stay in their owning repositories.

@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "id": "identity-and-revisions",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "a13813f4e578670cc6e0190fe87e9d36d744e9cb",
+      "path": "scripts/review-gate/packet.mjs",
+      "url": "https://github.com/ajfisher/3fc/blob/a13813f4e578670cc6e0190fe87e9d36d744e9cb/scripts/review-gate/packet.mjs",
+      "limitation": "Source motivates structured evidence; owner-repository identity and immutability are new Wayline proposals."
+    }
+  ],
+  "inputs": {
+    "cases": [
+      {
+        "id": "two-goals-collide",
+        "goals": [
+          "goal-1",
+          "goal-2"
+        ],
+        "definitions": [
+          {
+            "version": 1,
+            "id": "reference-1",
+            "owner_repo": "example/synthetic",
+            "type": "source",
+            "subject": {
+              "repo": "example/evidence",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "path": "first.md",
+              "start_line": 1,
+              "end_line": 1
+            }
+          },
+          {
+            "version": 1,
+            "id": "reference-1",
+            "owner_repo": "example/synthetic",
+            "type": "source",
+            "subject": {
+              "repo": "example/evidence",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "path": "second.md",
+              "start_line": 1,
+              "end_line": 1
+            }
+          }
+        ],
+        "expected": {
+          "validation": "malformed",
+          "diagnostic": "duplicate-evidence-identity"
+        }
+      },
+      {
+        "id": "revised-locator-reuses-id",
+        "existing": [
+          {
+            "version": 1,
+            "id": "reference-1",
+            "owner_repo": "example/synthetic",
+            "type": "source",
+            "subject": {
+              "repo": "example/evidence",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "path": "first.md",
+              "start_line": 1,
+              "end_line": 1
+            }
+          }
+        ],
+        "incoming": {
+          "version": 1,
+          "id": "reference-1",
+          "owner_repo": "example/synthetic",
+          "type": "source",
+          "subject": {
+            "repo": "example/evidence",
+            "commit": "2222222222222222222222222222222222222222"
+          },
+          "locator": {
+            "path": "second.md",
+            "start_line": 1,
+            "end_line": 1
+          }
+        },
+        "expected": {
+          "validation": "malformed",
+          "diagnostic": "immutable-reference-reused",
+          "preserved_reference_ids": [
+            "reference-1"
+          ]
+        }
+      },
+      {
+        "id": "revised-locator-new-id",
+        "existing": [
+          {
+            "version": 1,
+            "id": "reference-1",
+            "owner_repo": "example/synthetic",
+            "type": "source",
+            "subject": {
+              "repo": "example/evidence",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "path": "first.md",
+              "start_line": 1,
+              "end_line": 1
+            }
+          }
+        ],
+        "incoming": {
+          "version": 1,
+          "id": "reference-2",
+          "owner_repo": "example/synthetic",
+          "type": "source",
+          "subject": {
+            "repo": "example/evidence",
+            "commit": "2222222222222222222222222222222222222222"
+          },
+          "locator": {
+            "path": "second.md",
+            "start_line": 1,
+            "end_line": 1
+          }
+        },
+        "claim_evidence_ids": [
+          "reference-1"
+        ],
+        "expected": {
+          "validation": "valid",
+          "preserved_reference_ids": [
+            "reference-1",
+            "reference-2"
+          ],
+          "claim_evidence_ids": [
+            "reference-1"
+          ]
+        }
+      },
+      {
+        "id": "owner-differs-from-subject",
+        "definitions": [
+          {
+            "version": 1,
+            "id": "reference-1",
+            "owner_repo": "example/synthetic",
+            "type": "source",
+            "subject": {
+              "repo": "example/evidence",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "path": "first.md",
+              "start_line": 1,
+              "end_line": 1
+            }
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "identity_owner": "example/synthetic",
+          "evidence_repository": "example/evidence"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "case_count": 4
+  }
+}

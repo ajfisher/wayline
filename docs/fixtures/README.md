@@ -1,0 +1,28 @@
+# M0 synthetic fixture contract
+
+Status: proposed evaluation inputs, not an implemented evaluator or historical gate replay.
+
+Each `.json` file is standalone valid JSON with integer `version: 1`, `id`, `status: synthetic`, `source_refs`, `inputs` and `expected`. `source_refs` holds real repository/commit/object provenance only. Everything inside `inputs` and `expected` is invented, including all `example/synthetic` identifiers, hashes, costs, timestamps and decisions. No fixture requires live network access or private data. Resolver cases are isolated alternative worlds: repeated synthetic reference IDs across cases are never merged. Within one world all evidence definitions share a repository namespace and are immutable.
+
+`expected` is a set of required assertions for a future harness, not the full wire shape of CLI output. Arrays of expected IDs are exact sets unless explicitly ordered. Cases with `patch` shallowly replace fields in their file's `inputs.defaults`; `events` are applied in the given order and `expected` describes the final snapshot unless checkpoints are explicitly listed. Resolver cases supply synthetic `available` objects as the entire offline source store. No lookup outside that store is allowed. The fixture envelope is intentionally not a comprehensive protocol schema.
+
+| File | Intended proof |
+| --- | --- |
+| `timesheets-stack.json` | Full stack versus final-PR delta; unchanged integrity constraint, uncovered evidence and pending domain decision; unknown diff region stays visible. |
+| `3fc-refinement.json` | Iterative findings, exact-head invalidation, cumulative history and since-checkpoint view; current review still may have findings. |
+| `market-radar-bounded.json` | Partial output is not completion; retries consume attempts/spend, leave explicit incomplete items and stop within authority. |
+| `evidence-adversarial.json` | Orthogonal reference/result/provenance/correspondence states, including missing/unavailable/stale/mismatched and explicit absence. |
+| `identity-and-revisions.json` | Repository-wide ID collision, immutable locator changes and record owner versus evidence subject. |
+| `gate-refresh.json` | Independent review/CI, combined assessment, failure precedence, order independence, evidence revocation, changed-head race and unknown visibility. |
+
+## Source provenance and limitations
+
+The Timesheets fixture records the nine PR snapshots fetched on 20 October 2026. Parent base/head equality and Git ancestry support the stack chain. Each entry's `observed_base_commit` is API metadata at inspection, not a promise that a PR's base never moved. The original common ancestor is separately verified. Historical final PR [#222](https://github.com/Tetratherix/timesheets/pull/222) is head `2d5b56ecccdef869d81e94fccb7b46c56e18f5f8`; its final clean comment object is `5216976375`, App `1144995`, created/updated `2026-08-07T12:20:00Z`, with reviewed prefix `2d5b56eccc`. Another clean comment `5213996344` targets `682bcb3fb5` and is historical, not final-head evidence. No formal GitHub review was returned for #222.
+
+3FC [#111](https://github.com/ajfisher/3fc/pull/111) is base `1b1257bba6d841d541e2ec0d062b3ceb819b269b`, head `9d8619638aeac9e22a1b08daf93d72ba082f0078`. Formal review `4838370621` targets `0eceddc8f09e569a3b771c863c68ccea8fee44b2`; final review `4888118989` targets the head and has finding comments `3739981689` and `3739981695`. These findings are not evidence of a clean final review; their eventual domain disposition is not asserted here. Synthetic remediation states are illustrative.
+
+For historical check identity examples, inspected REST metadata exposed Timesheets check `92862862778` (`make check`, success at final head) and 3FC check `93057459844` (`merge-gate`, success at final head). Check logs, full attempt-level backing and original human checkpoints were not independently established, so these IDs do not prove acceptance claims or supply fabricated historical execution observations.
+
+Market Radar issue [#10](https://github.com/Tetratherix/market-radar-spike/issues/10) is a mutable issue updated `2026-10-19T05:34:32Z`; commit `1f470aa9b3fe2ec6251892d155a8e110ac435f61` pins the inspected adoption tree, not the issue text. Its synthetic four-item batch is not the reported production batch.
+
+Commit/path links are immutable source references. Review/comment/check/issue IDs identify mutable GitHub objects; capture timestamps, original prefixes and observation limitations instead of calling their contents immutable. M0 does not export their bodies. No original human checkpoint, complete historical gate snapshot, finance approval or private operational log has been invented.

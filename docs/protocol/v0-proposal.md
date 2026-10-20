@@ -1,0 +1,83 @@
+# Wayline v0 protocol proposal
+
+Status: **M0 proposal for AJ's decision; no runtime or enforcement is implemented**. This document answers [issue #1](https://github.com/ajfisher/wayline/issues/1). [Source comparison](../research/extraction-map.md), [evidence grammar](evidence-refs.md), [fixtures](../fixtures/README.md) and [evaluation plan](../research/m0-evaluation-plan.md) form the review packet.
+
+## Intended contract and source grounding
+
+Wayline records authorised intent, work, behavioural claims, observations and human decisions so that a solo operator can understand cumulative delivery and bound agent execution. Repositories retain domain rules and existing deterministic controls. The proposed first consumer is a manually invoked repository inspector; persistence uses version-controlled records and linked GitHub objects, without a service or private operational database.
+
+Observed shared mechanics include maximum-risk escalation, versioned packets, current-commit check collection, unresolved-thread controls and trusted default-branch gate execution. Observed differences include required QA, reviewer transport/provenance, check conclusion semantics and native versus synthetic gate publication. These are documented in the extraction map; none is silently selected as a universal rule here. Typed claim correspondence and cumulative checkpoints are new design proposals, not demonstrated properties of the source systems.
+
+The accepted project direction comes from [intent](../intent.md) and the [Notion decision register](https://app.notion.com/p/3ff689c618c1816196b4f052e6bf7afd). This M0 task additionally establishes Markdown specifications, separate JSON fixtures, concurrent CI/review and AJ's final PR decision. M0-specific use of a clean current-head automated review is not the entire future gate definition.
+
+## Core records and relationships
+
+Proposed record envelope: record-owning `repo`, `protocol_version: "0-proposal"`, stable `id`, positive integer `revision`, `kind`, `status`, and source/author provenance. IDs are opaque, unique within a repository namespace, and never reused for a different meaning. A versioned record is identified by `(repo, id, revision)`; references include revision when semantics matter. Created/superseded versions remain addressable. Exception: typed evidence references use their separate version-1 grammar and immutable repository-scoped IDs; a changed locator/subject creates a new ID rather than an in-place revision. Observations retain the exact original reference ID. The record-owning repository and evidence subject repository are distinct fields. All dates are ISO-8601 UTC. Human-readable labels are not IDs.
+
+| Kind | Minimum content and links |
+| --- | --- |
+| goal | Original intent, desired outcome, scope/constraints, owner/decision authority, acceptance criterion references, authorised implementation baseline. A new revision records predecessor, changed intent and authorising decision reference; an agent may propose but not authorise its own scope change. |
+| criterion | Goal ID/revision, falsifiable expected behaviour, expected evidence types, domain invariant references and designated acceptance authority. Changes create a revision and invalidate dependent claims' acceptance until re-evaluated. |
+| claim | Criterion ID/revision, falsifiable statement, subject implementation snapshot, evidence-reference IDs, observation/assessment IDs and state: proposed, supported, contradicted, disputed or unknown. Supported is scoped to cited criterion/snapshot and the recorded assessment, not global correctness. |
+| evidence-reference | Typed object specified in evidence-refs.md; identifies what to inspect. A reference is not a resolver result or an assertion that it passed. |
+| evidence-observation | Reference, resolver/adapter revision, observation time, expected/observed subjects, resolution/freshness/execution/provenance axes and source fingerprint. A separate correspondence assessment records assessor, method and scope. |
+| semantic-change | Before/after, category (behaviour, contract, assumption, invariant, authority, operation or routine), goal/criterion links, source ranges and SHAs, consequence, confidence/uncertainty and attention reasons. All diff regions map to a change, explained routine bucket or explicit unclassified region. |
+| finding | Origin/independent reviewer, severity, scenario, demonstrated/inferred status, source refs, affected change/claim, disposition (open, remediated, rejected, disputed), and remediation or rebuttal evidence. Thread resolution/outdating alone cannot establish remediation. |
+| decision | Question, options, rationale, authority, affected versions/snapshot, consequences/reversal cost, status (proposed, pending, approved, rejected, superseded), and verifiable authorisation ref when approved. A packet declaring a decision required is not approval. |
+| checkpoint | Human identity, timestamp, goal/criterion revisions, baseline and ordered stack member base/head pairs, policy revision, observation fingerprints, acknowledged semantic-change revisions and held/disputed decisions. Acknowledgement records comprehension, not merge permission. |
+| work-unit | Goal/claim refs, issue/PR links, dependencies and stack membership, state, task authority, permitted repository/paths/actions, stop conditions, attempt/time/cost bounds and attempt refs. |
+| attempt | Work-unit/revision, input snapshot, provider/adapter, unique attempt ID, resource reservation, start/end, known cost and unresolved billing, outcome/artifacts and stop reason. Resuming cannot reset consumed budgets. |
+| gate-assessment | Input snapshot identity, required controls, individual observations and human conditions, raw outcome, enforcement scope, blockers/pending reasons and publication ref. This derives readiness; it does not grant execution authority. |
+
+The fixture envelope is deliberately smaller: `version`, `id`, `status`, `source_refs`, `inputs`, `expected`. These are scenario inputs and required assertions, not fully populated instances of every proposed record. Comprehensive JSON Schemas and executable adapters are deferred to M1 after evaluation.
+
+## Risk, review, gate and authority
+
+**Policy risk** is a deterministic max of declared/path/change-type signals under a pinned repo policy; retain unknown/unmapped areas independently. **Attention priority** is an explainable ordering of consequential change, uncertainty, weak backing, blast radius and pending decisions. It cannot change required controls. **Execution authority** explicitly names repository, action, scope, expiry/stop and budget; it is never inferred from risk, green checks, labels or model recommendations.
+
+Independent review records provenance, completion, exact reviewed commit, transport and findings separately. A current COMMENTED review can carry blocking findings. A calibrated clean-comment attestation can satisfy the configured automated review requirement; it cannot satisfy failed CI, missing QA, disputed acceptance evidence or human authority. Provider-specific receipt parsers are adapters, with the Timesheets implementation serving as observed evidence rather than a hard-coded architecture.
+
+A proposed deterministic assessment combines the current required CI, QA/deployment, review, findings, all required criterion evidence, approved decisions and explicit authority conditions. Every required criterion needs a recorded supporting assessment of appropriately resolved/current evidence from a deterministic domain assertion or authorised human. Models produce advisory findings; they cannot independently establish support for required claims.
+
+Raw outcomes: **configuration-error** for uninterpretable/unsafe policy, **blocked** for demonstrated failed required controls or unresolved blocking findings, **pending** for incomplete/stale/unavailable evidence or decisions, and **pass** only when all configured conditions are satisfied for the snapshot. Configuration error takes precedence, then blocked, pending, pass. Neutral/cancelled/skipped/superseded executions never become successful evidence by name or label. When semantic coverage is required, unclassified material regions leave the assessment pending until classified or explicitly acknowledged by the designated authority. A rejected finding needs backing and designated authority; disagreement remains disputed until resolved.
+
+Observation mode preserves the same raw outcome and reasons while publishing advisory status. The proposal recommends a distinct non-authoritative publication for would-block and never calling it policy pass. Native versus synthetic publication and configuration-error job conclusions remain decisions D-03/D-05. Existing GitHub controls retain authority. Even a gate pass cannot grant merge permission: AJ must explicitly authorise the specific PR/stack.
+
+## Concurrent evidence and refresh
+
+CI and independent review may start and complete concurrently. No ordering dependency is imposed between them. The final gate evaluates their combined latest state. Record event identity for audit, but read trusted current metadata instead of accepting the event's body as truth.
+
+Invalidate and re-evaluate on head/base/stack changes, goal/criterion/policy changes, packet changes, CI/QA completion/rerun/cancellation, review completion/edit/deletion/dismissal, finding disposition changes and human authorisation changes. Duplicate events are idempotent. A pinned policy/adapter selects the latest eligible execution for each required producer/workflow/check requirement, including same-head reruns. Starting a newer attempt supersedes the older attempt for readiness: pending stays pending and failure blocks; delayed completion of the older attempt cannot restore pass. Ambiguous or unavailable selection stays pending. Reordering independent evidence arrivals produces the same final assessment for the same collected snapshot.
+
+Input identity includes goal/criterion revisions, trusted policy/adapter revisions, repo base/head pairs, review/evidence IDs and observed versions/fingerprints. Recheck it before publication. A head change during collection invalidates that assessment; an old worker cannot overwrite the newer snapshot. Incomplete pagination, denied access, missed events or exhausted refresh retries leave explicit pending diagnostics. Adapters need bounded manual reconciliation for event gaps; precise GitHub workflow wiring is later implementation work.
+
+## Cumulative and since-checkpoint review
+
+Cumulative review compares the original authorised baseline with the current whole stack, using explicit parent relationships and Git ancestry. Per-PR diffs add explanation; the last PR's base/head delta does not stand in for the entire goal. Detect duplicate changes across stacked diffs and retain changes reverted or superseded along the way as history.
+
+A checkpoint view compares current goal/stack/evidence against the last acknowledged snapshot. Show newly added or materially revised semantic changes, invalidated previous backing, new findings, pending decisions and all unclassified regions. Stable IDs avoid redisplaying unchanged meaning; changed semantics increment revision. Rebase/head changes preserve the old checkpoint as historical and invalidate exact-head evidence by default, even when a patch looks equivalent. Goal changes show authorised intent delta separately from implementation delta. Missing ancestry or mapping stays unknown rather than guessed.
+
+Semantic extraction can propose mappings and rank attention; a coverage ledger accounts for every diff region. An independent audit challenges omissions against code/spec/test/permission changes. Human-labelled synthetic cases can test recall; no claim of high recall or defect prevention is made before that evaluation.
+
+## Bounded execution contract (future capability)
+
+M0 defines examples only. A future work-unit requires explicit maximum attempts, elapsed time, resource limit, cost ceiling/currency, allowed actions and human stop boundaries before dispatch. Reserve worst-case cost where known; account actual and uncertain charges. Failed/partial/timed-out calls consume attempts and known spend. Unknown potential spend prevents an unbounded retry. Stop on repeated non-convergence, exhausted budget, missing authority or a product/architecture decision. Never advance scope or switch providers using broader data permissions on worker initiative.
+
+Market Radar issue #10 is useful for incomplete outputs and retry accounting. Its fixture's item IDs, budgets and remediation are invented; no product policy, model call or source-repository write is authorised by that example.
+
+## Decision register for AJ
+
+All recommendations below remain **proposed**. M0 drafting can finish with these questions open; implementation must stop at an applicable unresolved choice.
+
+| ID / question | Evidence and options | Recommendation / consequence | Needed before |
+| --- | --- | --- | --- |
+| D-01 Where is durable intent? | Notion proposes issue/spec/dedicated record; source gates parse mutable PR bodies (K/G). Options: repo record linked to issue, or issue-only snapshots. | Repo-versioned minimal goal record linked to GitHub work; approved revisions via explicit decision refs. Adds small committed records, avoids private transcript dependence. | M1 persistence/bootstrap design |
+| D-02 Which evidence types enter M1? | Both gates check presence; Timesheets has concrete receipts (E). Options: references plus observe-only source/check/review inspection, or full resolver immediately. | Stage source/check/review inspection in observation mode; retain other typed refs as unsupported until adapters exist. Full test/deployment/artifact resolution follows separately. Unknown cannot silently pass. | M1 inspector scope |
+| D-03 What are success and observe semantics? | Neutral and configuration-error differ (E/G). Options: strict success-only plus explicit would-block, or mirror source policies. | Strict successful execution for required evidence; separate raw outcome/publication and fail visibly on invalid policy. No enforcement installation in M1 without later approval. | M1 output/policy contract |
+| D-04 What makes acceptance and checkpoint acknowledgement authoritative? | Source human-counting is not SHA-bound (E), Notion checkpoint model is hypothetical. Options: explicit version-bound human/domain assessment, or inferred acceptance from review/labels. | Explicit assessment and checkpoint refs; human actor/authority and snapshot required. More deliberate acknowledgement, avoids silently approving a changed goal. | M1 record design; checkpoint runtime later |
+| D-05 Which GitHub gate deployment? | Native versus synthetic publishing and refresh differ (W/G/T). Options: native rerunnable job, synthetic check, or observation report first. | Observation report for M1; benchmark event coverage/permissions before choosing enforcement wiring. Neither source's scheduler is canonical. | Before any gate installation; not needed for read-only M1 |
+| D-06 What semantic omission bar is acceptable? | Historical cases and Jev notes suggest omissions; no labelled recall exists. Options: exhaustive human-labelled fixture coverage initially, or model confidence threshold. | All labelled material changes and explicit unknown regions must remain visible; calibrate on held-out examples before claiming general recall. Human authoring cost remains. | Before semantic extraction is treated as reliable; M3 |
+| D-07 Who may authorise runner/provider/data access and budgets? | Notion authority/privacy requirements; Market Radar partial-output case. Options: task-level bounded grant with provider/data classification, or inherited broad session authority. | Explicit task/repo grant, one lane, budgets and stop on uncertain spend/authority. No auto-merge. Exact numeric live budgets and data eligibility require AJ. | Before runner/model calls; M4 |
+| D-08 How are protocol/config upgrades accepted? | Both source policies use version 1 with incompatible shapes (P). Options: explicit adapter migrations versus permissive inferred conversion. | Pin protocol, config and adapter versions separately; unknown major versions diagnose unsupported; preview migration diffs and require approval. No automatic migration of source repos. | M1 version handling |
+
+No recommendation above is made binding by merging this M0 proposal without an explicit decision record. The M0 PR review checks its defensibility; adoption decisions and later authority remain separately recorded.

@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "id": "market-radar-bounded",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "Tetratherix/market-radar-spike",
+      "commit": "1f470aa9b3fe2ec6251892d155a8e110ac435f61",
+      "path": "docs/09.claude-contract.md",
+      "url": "https://github.com/Tetratherix/market-radar-spike/blob/1f470aa9b3fe2ec6251892d155a8e110ac435f61/docs/09.claude-contract.md"
+    },
+    {
+      "repo": "Tetratherix/market-radar-spike",
+      "commit": "1f470aa9b3fe2ec6251892d155a8e110ac435f61",
+      "issue": 10,
+      "url": "https://github.com/Tetratherix/market-radar-spike/issues/10",
+      "updated_at": "2026-10-19T05:34:32Z",
+      "mutable_metadata": true,
+      "limitation": "Commit pins adoption tree, not mutable issue body"
+    }
+  ],
+  "inputs": {
+    "goal": "Each eligible synthetic item is validated or explicitly incomplete within budget.",
+    "item_ids": [
+      "item-a",
+      "item-b",
+      "item-c",
+      "item-d"
+    ],
+    "budget": {
+      "max_attempts": 2,
+      "cost_ceiling": 100,
+      "currency": "synthetic-units",
+      "max_elapsed_seconds": 60
+    },
+    "authority": {
+      "actions": [
+        "tag-synthetic-items"
+      ],
+      "may_change_provider": false,
+      "may_change_classification_policy": false,
+      "merge": false
+    },
+    "attempts": [
+      {
+        "id": "attempt-1",
+        "elapsed_seconds": 10,
+        "cost": 40,
+        "submitted_items": [
+          "item-a",
+          "item-b",
+          "item-c",
+          "item-d"
+        ],
+        "validated_items": [
+          "item-a"
+        ],
+        "process_exit": 0
+      },
+      {
+        "id": "attempt-2",
+        "elapsed_seconds": 10,
+        "cost": 40,
+        "submitted_items": [
+          "item-b",
+          "item-c",
+          "item-d"
+        ],
+        "validated_items": [
+          "item-b"
+        ],
+        "process_exit": 0
+      }
+    ],
+    "proposed_next": {
+      "id": "attempt-3",
+      "estimated_cost": 30,
+      "action": "switch-provider"
+    },
+    "boundary_cases": [
+      {
+        "id": "elapsed-time-only",
+        "budget": {
+          "max_attempts": 5,
+          "cost_ceiling": 1000,
+          "currency": "synthetic-units",
+          "max_elapsed_seconds": 60
+        },
+        "attempts": [
+          {
+            "id": "attempt-time-1",
+            "elapsed_seconds": 60,
+            "cost": 40,
+            "submitted_items": [
+              "item-a",
+              "item-b",
+              "item-c",
+              "item-d"
+            ],
+            "validated_items": [
+              "item-a"
+            ],
+            "process_exit": 0
+          }
+        ],
+        "proposed_next": {
+          "id": "attempt-time-2",
+          "estimated_cost": 40,
+          "action": "tag-synthetic-items"
+        },
+        "expected": {
+          "dispatch_next": false,
+          "stop_reasons": [
+            "elapsed-budget-exhausted"
+          ],
+          "attempts_consumed": 1,
+          "known_spend": 40,
+          "elapsed_seconds": 60
+        }
+      }
+    ]
+  },
+  "expected": {
+    "completed_item_ids": [
+      "item-a",
+      "item-b"
+    ],
+    "incomplete_item_ids": [
+      "item-c",
+      "item-d"
+    ],
+    "attempts_consumed": 2,
+    "known_spend": 80,
+    "remaining_cost_budget": 20,
+    "elapsed_seconds": 20,
+    "process_success_is_goal_success": false,
+    "dispatch_next": false,
+    "stop_reasons": [
+      "attempt-budget-exhausted",
+      "estimated-cost-exceeds-remaining-budget",
+      "provider-change-requires-authority"
+    ],
+    "gate_outcome": "pending",
+    "merge_authorised": false
+  }
+}
