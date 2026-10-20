@@ -693,11 +693,32 @@
           "approval_unchanged": true,
           "unresolved_revocation_visible": true
         }
+      },
+      {
+        "id": "withdrawal-equals-approval",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "withdrawals",
+              0,
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_revocation_refs": [],
+          "approval_unchanged": true,
+          "invalid_revocation_visible": true
+        }
       }
     ]
   },
   "expected": {
-    "case_count": 26,
+    "case_count": 27,
     "preserved_approval": {
       "kind": "decision",
       "repo": "example/synthetic",
