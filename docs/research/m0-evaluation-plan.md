@@ -20,6 +20,8 @@ Status: **proposed tests and acceptance criteria**. M0 validates documentation a
 
 Load each fixture offline and reject unsupported fixture versions. Check unique IDs, reference integrity, valid exact source SHAs and expected case counts before evaluating behaviour. The synthetic store is the only source available to the harness; real `source_refs` are provenance, not runtime test inputs. Never contact the source repositories or model providers during replay.
 
+For versioned-revocation, retain approval byte-for-byte and evaluate the separate withdrawal revisions against the pinned approval and current context. Only a verified authorised later revision with an exact link and matching scope revokes it. Known invalid/rejected candidates remain visible and do not revoke the original approval; unresolved provenance/authority and incomplete collection leave current eligibility unknown/unmet. Replay independent mutations as defined in the fixture README, compare every expected assertion, and compare the approval to expected.preserved_approval.
+
 For exception-identity-mutations, first assert the approved baseline is accepted, then replay each isolated mutation from a fresh copy. Require rejection for every claimed decision, goal, policy-control source, subject/target and authority comparison, including unverified/missing authorisation. This is mutation-oriented fixture coverage; no resolver has been executed.
 
 For identity-and-revisions, compare evidence definitions within the owner repository namespace, preserve immutable existing references, and reject duplicate/reused identities rather than overwrite them. Goals may share one defined reference; defining conflicting objects under one ID is malformed.
