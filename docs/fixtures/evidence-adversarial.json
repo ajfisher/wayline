@@ -1261,12 +1261,43 @@
               }
             },
             "authority": "domain-owner",
+            "authorisation_verified": true
+          },
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 3,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
             "authorisation_verified": true,
-            "superseded_by": {
+            "supersedes_ref": {
               "repo": "example/synthetic",
               "id": "decision-1",
-              "revision": 3
-            }
+              "revision": 2
+            },
+            "provenance": "verified"
           }
         ],
         "expected": {
