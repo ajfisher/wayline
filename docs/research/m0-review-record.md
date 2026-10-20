@@ -24,6 +24,9 @@ These checks validate data and links; they do not execute proposed semantics. So
 
 ## GitHub automated review
 
+[Codex P2: define revoked in the decision state model](https://github.com/ajfisher/wayline/pull/3#discussion_r4324081372), raised against `fa2d643a7ac05e48d1f215da584b5758128d11ea`, found an omitted state in the core record table. Added revoked and defined a new versioned withdrawal record with `revokes_ref`, verified authority/evidence and preserved historical approval. Fixtures represent current eligibility projections, not in-place edits of the original decision. Architecture completed a focused read-only recheck with no new material P1/P2 finding. A local inspection exited 0 confirming every decision status used by the unchanged 72-case corpus is permitted by the model; local links and diff whitespace also passed. Renew current-head automated review after this clarification.
+
+
 [Codex P2: cover every claimed exception comparison](https://github.com/ajfisher/wayline/pull/3#discussion_r4324032684), raised against `c0cc1ed477eae7dd17652d65563e5a6916f9932e`, identified unexercised fields. Added a standalone exception mutation fixture with a valid baseline and isolated changes to decision owner/ID/revision; goal owner/ID/revision; control ID and policy source owner/commit/path; subject/target owner/commit; policy snapshot; authority; verification state; and pending/revoked decision state. A missing-authorisation case is separate. These are future executable assertions, not a claim that an implemented resolver detects the mutations. QA completed a focused read-only review of the baseline, all mutation paths and expected outcomes with no new material P1/P2 finding. Integrity validation exited 0 for seven JSON fixtures and 72 matrix cases, including valid isolated mutation paths and explicit rejection assertions. Renew current-head automated review after this fixture addition.
 
 
