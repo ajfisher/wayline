@@ -1,0 +1,753 @@
+{
+  "version": 1,
+  "id": "versioned-supersession",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate/attestation.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/attestation.js",
+      "limitation": "Source motivates revocable provenance observations; versioned human supersession links are a new Wayline proposal, not source implementation behaviour."
+    }
+  ],
+  "inputs": {
+    "baseline": {
+      "target": {
+        "repo": "example/synthetic",
+        "commit": "1111111111111111111111111111111111111111"
+      },
+      "requirement_context": {
+        "subject": {
+          "repo": "example/synthetic",
+          "commit": "1111111111111111111111111111111111111111"
+        },
+        "goal_ref": {
+          "repo": "example/synthetic",
+          "id": "goal-1",
+          "revision": 1
+        },
+        "requirement_ref": {
+          "kind": "policy-control",
+          "id": "requirement-qa",
+          "policy_ref": {
+            "repo": "example/synthetic",
+            "commit": "4444444444444444444444444444444444444444",
+            "path": ".github/review-policy.yml"
+          }
+        },
+        "policy_revision": "synthetic-policy@1",
+        "exception_authority": "domain-owner"
+      },
+      "reference": {
+        "version": 1,
+        "owner_repo": "example/synthetic",
+        "id": "reference-approved",
+        "type": "none",
+        "subject": {
+          "repo": "example/synthetic",
+          "commit": "1111111111111111111111111111111111111111"
+        },
+        "locator": {
+          "reason": "Synthetic scoped exception",
+          "requirement_ref": {
+            "kind": "policy-control",
+            "id": "requirement-qa",
+            "policy_ref": {
+              "repo": "example/synthetic",
+              "commit": "4444444444444444444444444444444444444444",
+              "path": ".github/review-policy.yml"
+            }
+          },
+          "decision_ref": {
+            "repo": "example/synthetic",
+            "id": "decision-1",
+            "revision": 2
+          }
+        }
+      },
+      "approval": {
+        "kind": "decision",
+        "repo": "example/synthetic",
+        "id": "decision-1",
+        "revision": 2,
+        "status": "approved",
+        "authority": "domain-owner",
+        "authorisation_verified": true,
+        "scope": {
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "goal_ref": {
+            "repo": "example/synthetic",
+            "id": "goal-1",
+            "revision": 1
+          },
+          "requirement_ref": {
+            "kind": "policy-control",
+            "id": "requirement-qa",
+            "policy_ref": {
+              "repo": "example/synthetic",
+              "commit": "4444444444444444444444444444444444444444",
+              "path": ".github/review-policy.yml"
+            }
+          },
+          "policy_revision": "synthetic-policy@1"
+        }
+      },
+      "replacements": [
+        {
+          "kind": "decision",
+          "repo": "example/synthetic",
+          "id": "decision-1",
+          "revision": 3,
+          "status": "approved",
+          "supersedes_ref": {
+            "repo": "example/synthetic",
+            "id": "decision-1",
+            "revision": 2
+          },
+          "authority": "domain-owner",
+          "scope": {
+            "subject": {
+              "repo": "example/synthetic",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "goal_ref": {
+              "repo": "example/synthetic",
+              "id": "goal-1",
+              "revision": 1
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            },
+            "policy_revision": "synthetic-policy@1"
+          },
+          "provenance": "verified"
+        }
+      ],
+      "collection_complete": true
+    },
+    "cases": [
+      {
+        "id": "authorised-linked-replacement",
+        "mutations": [],
+        "expected": {
+          "effective_authorisation": "superseded",
+          "requirement_satisfied": false,
+          "accepted_supersession_refs": [
+            {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 3
+            }
+          ],
+          "approval_unchanged": true
+        }
+      },
+      {
+        "id": "approval-without-replacement",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements"
+            ],
+            "value": []
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true
+        }
+      },
+      {
+        "id": "wrong-supersedes-owner",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "supersedes_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-supersedes-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "supersedes_ref",
+              "id"
+            ],
+            "value": "decision-other"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-supersedes-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "supersedes_ref",
+              "revision"
+            ],
+            "value": 1
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-replacement-owner",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-replacement-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "id"
+            ],
+            "value": "decision-other"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "replacement-precedes-approval",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "revision"
+            ],
+            "value": 1
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-goal-owner",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "goal_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-goal-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "goal_ref",
+              "id"
+            ],
+            "value": "goal-other"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-goal-revision",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "goal_ref",
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-control-id",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "requirement_ref",
+              "id"
+            ],
+            "value": "requirement-other"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-policy-owner",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "requirement_ref",
+              "policy_ref",
+              "repo"
+            ],
+            "value": "example/other-owner"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-policy-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "requirement_ref",
+              "policy_ref",
+              "commit"
+            ],
+            "value": "5555555555555555555555555555555555555555"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-policy-path",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "requirement_ref",
+              "policy_ref",
+              "path"
+            ],
+            "value": ".github/other-policy.yml"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-subject-owner",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "subject",
+              "repo"
+            ],
+            "value": "example/other-source"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-subject-commit",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "subject",
+              "commit"
+            ],
+            "value": "2222222222222222222222222222222222222222"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "wrong-policy-snapshot",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "scope",
+              "policy_revision"
+            ],
+            "value": "synthetic-policy@2"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "unauthorised-replacement",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "authority"
+            ],
+            "value": "unauthorised-worker"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "rejected-replacement-provenance",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "provenance"
+            ],
+            "value": "rejected"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "unverified-replacement-provenance",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "provenance"
+            ],
+            "value": "unverified"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "unknown",
+          "requirement_satisfied": false,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "unresolved_supersession_visible": true
+        }
+      },
+      {
+        "id": "not-a-replacement",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "status"
+            ],
+            "value": "pending"
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      },
+      {
+        "id": "missing-replacement-provenance",
+        "mutations": [
+          {
+            "op": "remove",
+            "path": [
+              "replacements",
+              0,
+              "provenance"
+            ]
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "unknown",
+          "requirement_satisfied": false,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "unresolved_supersession_visible": true
+        }
+      },
+      {
+        "id": "incomplete-replacement-lookup",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "collection_complete"
+            ],
+            "value": false
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "unknown",
+          "requirement_satisfied": false,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true
+        }
+      },
+      {
+        "id": "unknown-replacement-authority",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "authority"
+            ],
+            "value": null
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "unknown",
+          "requirement_satisfied": false,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "unresolved_supersession_visible": true
+        }
+      },
+      {
+        "id": "missing-replacement-authority",
+        "mutations": [
+          {
+            "op": "remove",
+            "path": [
+              "replacements",
+              0,
+              "authority"
+            ]
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "unknown",
+          "requirement_satisfied": false,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "unresolved_supersession_visible": true
+        }
+      },
+      {
+        "id": "replacement-equals-approval",
+        "mutations": [
+          {
+            "op": "replace",
+            "path": [
+              "replacements",
+              0,
+              "revision"
+            ],
+            "value": 2
+          }
+        ],
+        "expected": {
+          "effective_authorisation": "approved",
+          "requirement_satisfied": true,
+          "accepted_supersession_refs": [],
+          "approval_unchanged": true,
+          "invalid_supersession_visible": true
+        }
+      }
+    ]
+  },
+  "expected": {
+    "case_count": 27,
+    "preserved_approval": {
+      "kind": "decision",
+      "repo": "example/synthetic",
+      "id": "decision-1",
+      "revision": 2,
+      "status": "approved",
+      "authority": "domain-owner",
+      "authorisation_verified": true,
+      "scope": {
+        "subject": {
+          "repo": "example/synthetic",
+          "commit": "1111111111111111111111111111111111111111"
+        },
+        "goal_ref": {
+          "repo": "example/synthetic",
+          "id": "goal-1",
+          "revision": 1
+        },
+        "requirement_ref": {
+          "kind": "policy-control",
+          "id": "requirement-qa",
+          "policy_ref": {
+            "repo": "example/synthetic",
+            "commit": "4444444444444444444444444444444444444444",
+            "path": ".github/review-policy.yml"
+          }
+        },
+        "policy_revision": "synthetic-policy@1"
+      }
+    }
+  }
+}

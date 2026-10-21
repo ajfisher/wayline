@@ -24,13 +24,15 @@ A locally installed, provider-independent CLI that keeps autonomous software del
 - The CLI must preserve repo-specific domain rules, tests, safety boundaries and secrets. Do not copy proprietary data into this repository.
 - Agent sessions are disposable. State must survive them through Git/repo and shared GitHub artefacts.
 - Prefer cheap deterministic status checks; bound model invocation, retries and spending.
+- Automate evidence collection; make additional verification proportional to risk and uncertainty. Every additional process rule must justify the failure it prevents and its overhead while preserving mandatory safety and authority controls.
 
 ## Version zero scope
 
 - Compare existing review machinery in 3FC and Timesheets. Identify common protocol, knobs and differences.
 - Propose goal/claim/evidence/change/checkpoint schema with synthetic historical fixtures.
 - Next milestone: `wayline init`, `doctor`, `plan` and observation-mode integration with Market Radar.
-- Later: evidence resolver, semantic/cumulative review view, one bounded `wayline run` transition.
+- The [M1 implementation profile](protocol/m1-profile.md) bounds that first slice; the full research record model and exception lifecycle are not prerequisites.
+- Later: advanced evidence resolvers, semantic/cumulative review view, one bounded `wayline run` transition.
 
 ## Explicitly deferred
 

@@ -31,6 +31,10 @@ These two source revisions were resolved and the relevant review policy/process 
 
 **Snapshot versus current state:** Findings labelled as historical must use the immutable source revision. A separate, explicitly dated live-`main` comparison can detect later drift and migration opportunities without silently rewriting the baseline. PR numbers alone are navigational, not immutable implementation evidence; fixture extraction must additionally pin the relevant base/head/reviewed commit SHA and evidence run IDs.
 
+## Detailed M0 comparison
+
+The [implementation extraction map](research/extraction-map.md) supersedes this preliminary comparison as the detailed M0 research proposal, with classified findings and inspection limitations. It does not adopt a canonical enforcement policy.
+
 ## M0 must test, not assume
 
 - Which behaviours are truly identical once parser, evaluator, GitHub fetch and tests are compared against the pinned baseline, and what has changed on current `main`?

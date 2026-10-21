@@ -1,0 +1,1775 @@
+{
+  "version": 1,
+  "id": "evidence-adversarial",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "a13813f4e578670cc6e0190fe87e9d36d744e9cb",
+      "path": "scripts/review-gate/packet.mjs",
+      "url": "https://github.com/ajfisher/3fc/blob/a13813f4e578670cc6e0190fe87e9d36d744e9cb/scripts/review-gate/packet.mjs"
+    },
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate/attestation.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/attestation.js"
+    },
+    {
+      "repo": "Tetratherix/timesheets",
+      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
+      "path": "scripts/review-gate.test.js",
+      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate.test.js"
+    }
+  ],
+  "inputs": {
+    "defaults": {
+      "target": {
+        "repo": "example/synthetic",
+        "commit": "1111111111111111111111111111111111111111"
+      },
+      "claim": "A conflicting repeat is rejected.",
+      "review_policy": {
+        "actor": "synthetic-reviewer[bot]",
+        "actor_type": "Bot",
+        "app_id": 42,
+        "minimum_prefix_length": 10,
+        "format": "synthetic-clean-v1"
+      },
+      "requirement_context": {
+        "policy_revision": "synthetic-policy@1",
+        "exception_authority": "domain-owner",
+        "goal_ref": {
+          "repo": "example/synthetic",
+          "id": "goal-1",
+          "revision": 1
+        },
+        "requirement_ref": {
+          "kind": "policy-control",
+          "id": "requirement-qa",
+          "policy_ref": {
+            "repo": "example/synthetic",
+            "commit": "4444444444444444444444444444444444444444",
+            "path": ".github/review-policy.yml"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "source-found",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "source",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "path": "spec.md",
+            "start_line": 1,
+            "end_line": 2
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "source",
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "path": "spec.md",
+            "line_count": 3
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "test-not-run",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "test",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "path": "test/repeat.test.mjs",
+            "selector": "repeat > conflict rejected",
+            "adapter": "synthetic-test@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "test",
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "path": "test/repeat.test.mjs",
+            "selectors": [
+              "repeat > conflict rejected"
+            ]
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "not-run",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "invented-test",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "test",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "path": "test/repeat.test.mjs",
+            "selector": "invented",
+            "adapter": "synthetic-test@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "test",
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "path": "test/repeat.test.mjs",
+            "selectors": [
+              "repeat > conflict rejected"
+            ]
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "missing",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "unverified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "ambiguous-test",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "test",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "path": "test/repeat.test.mjs",
+            "selector": "repeat",
+            "adapter": "synthetic-test@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "test",
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "path": "test/repeat.test.mjs",
+            "selectors": [
+              "repeat",
+              "repeat"
+            ]
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "ambiguous",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "unverified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "passing-irrelevant-check",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "check",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "check",
+            "provider": "github",
+            "id": 101,
+            "run_attempt": 1,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml",
+            "trusted_producer": true,
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "assessment": {
+          "method": "authorised-human",
+          "rationale": "Only colour assertions were executed.",
+          "correspondence": "irrelevant"
+        },
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "success",
+          "provenance": "verified",
+          "correspondence": "irrelevant"
+        }
+      },
+      {
+        "id": "wrong-head-run",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "check",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "check",
+            "provider": "github",
+            "id": 101,
+            "run_attempt": 1,
+            "repo": "example/synthetic",
+            "commit": "2222222222222222222222222222222222222222",
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml",
+            "trusted_producer": true,
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "mismatched",
+          "freshness": "unknown",
+          "execution": "success",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "stale-bound-run",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "check",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "target": {
+          "repo": "example/synthetic",
+          "commit": "2222222222222222222222222222222222222222"
+        },
+        "available": [
+          {
+            "type": "check",
+            "provider": "github",
+            "id": 101,
+            "run_attempt": 1,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml",
+            "trusted_producer": true,
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "stale",
+          "execution": "success",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "skipped-run",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "check",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "check",
+            "provider": "github",
+            "id": 101,
+            "run_attempt": 1,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml",
+            "trusted_producer": true,
+            "status": "completed",
+            "conclusion": "skipped"
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "not-run",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "neutral-run",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "check",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "check",
+            "provider": "github",
+            "id": 101,
+            "run_attempt": 1,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml",
+            "trusted_producer": true,
+            "status": "completed",
+            "conclusion": "neutral"
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "unknown",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "access-unavailable",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "check",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [],
+        "access": "denied",
+        "expected": {
+          "validation": "valid",
+          "resolution": "unavailable",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "unverified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "malformed-path",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "source",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "path": "../private",
+            "start_line": 1,
+            "end_line": 1
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [],
+        "expected": {
+          "validation": "malformed",
+          "resolution": "not-attempted",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "unverified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "current-clean-receipt",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "review",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "object_kind": "issue-comment",
+            "object_id": 201,
+            "adapter": "synthetic-clean-comment@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "review",
+            "id": 201,
+            "repo": "example/synthetic",
+            "actor": "synthetic-reviewer[bot]",
+            "actor_type": "Bot",
+            "app_id": 42,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "reviewed_prefix": "1111111111",
+            "format": "synthetic-clean-v1",
+            "status": "completed",
+            "finding_ids": []
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "success",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "spoofed-receipt",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "review",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "object_kind": "issue-comment",
+            "object_id": 201,
+            "adapter": "synthetic-clean-comment@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "review",
+            "id": 201,
+            "repo": "example/synthetic",
+            "actor": "synthetic-reviewer[bot]",
+            "actor_type": "Bot",
+            "app_id": 99,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "reviewed_prefix": "1111111111",
+            "format": "synthetic-clean-v1",
+            "status": "completed",
+            "finding_ids": []
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "rejected",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "edited-receipt",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "review",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "object_kind": "issue-comment",
+            "object_id": 201,
+            "adapter": "synthetic-clean-comment@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "review",
+            "id": 201,
+            "repo": "example/synthetic",
+            "actor": "synthetic-reviewer[bot]",
+            "actor_type": "Bot",
+            "app_id": 42,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:01:00Z",
+            "reviewed_prefix": "1111111111",
+            "format": "synthetic-clean-v1",
+            "status": "completed",
+            "finding_ids": []
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "rejected",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "unknown-receipt-format",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "review",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "object_kind": "issue-comment",
+            "object_id": 201,
+            "adapter": "synthetic-clean-comment@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "review",
+            "id": 201,
+            "repo": "example/synthetic",
+            "actor": "synthetic-reviewer[bot]",
+            "actor_type": "Bot",
+            "app_id": 42,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "reviewed_prefix": "1111111111",
+            "format": "synthetic-clean-v2",
+            "status": "completed",
+            "finding_ids": []
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "unknown",
+          "freshness": "unknown",
+          "execution": "unknown",
+          "provenance": "unverified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "stale-review",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "review",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "object_kind": "issue-comment",
+            "object_id": 201,
+            "adapter": "synthetic-clean-comment@1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "target": {
+          "repo": "example/synthetic",
+          "commit": "2222222222222222222222222222222222222222"
+        },
+        "available": [
+          {
+            "type": "review",
+            "id": 201,
+            "repo": "example/synthetic",
+            "actor": "synthetic-reviewer[bot]",
+            "actor_type": "Bot",
+            "app_id": 42,
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "reviewed_prefix": "1111111111",
+            "format": "synthetic-clean-v1",
+            "status": "completed",
+            "finding_ids": []
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "stale",
+          "execution": "success",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "explicit-none-pending",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 1
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "pending",
+            "repo": "example/synthetic",
+            "revision": 1,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            }
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "matched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "trace-bound",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "trace",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "artifact_ref": "artifact-1",
+            "record_id": "event-1"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "dependencies": [
+          {
+            "version": 1,
+            "id": "artifact-1",
+            "type": "artifact",
+            "subject": {
+              "repo": "example/synthetic",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "provider": "github",
+              "artifact_id": 301,
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "run_ref": "check-1"
+            },
+            "owner_repo": "example/synthetic"
+          },
+          {
+            "version": 1,
+            "id": "check-1",
+            "type": "check",
+            "subject": {
+              "repo": "example/synthetic",
+              "commit": "1111111111111111111111111111111111111111"
+            },
+            "locator": {
+              "provider": "github",
+              "check_run_id": 101,
+              "run_attempt": 1,
+              "name": "verify",
+              "workflow_path": ".github/workflows/verify.yml"
+            },
+            "owner_repo": "example/synthetic"
+          }
+        ],
+        "available": [
+          {
+            "type": "check",
+            "provider": "github",
+            "id": 101,
+            "run_attempt": 1,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "name": "verify",
+            "workflow_path": ".github/workflows/verify.yml",
+            "trusted_producer": true,
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "type": "artifact",
+            "id": 301,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "check_run_id": 101,
+            "run_attempt": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "records": [
+              "event-1"
+            ]
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "matched",
+          "freshness": "current",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "deployment-wrong-environment",
+        "reference": {
+          "version": 1,
+          "id": "reference-1",
+          "type": "deployment",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "provider": "github",
+            "deployment_id": 401,
+            "environment": "qa"
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "deployment",
+            "id": 401,
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111",
+            "environment": "production",
+            "status": "success",
+            "trusted_producer": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "resolved",
+          "binding": "mismatched",
+          "freshness": "unknown",
+          "execution": "success",
+          "provenance": "verified",
+          "correspondence": "unknown"
+        }
+      },
+      {
+        "id": "explicit-none-approved",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "matched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": true
+        }
+      },
+      {
+        "id": "none-missing-pinned-revision",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 1
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "unknown",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "unverified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-requirement",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-other",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-snapshot",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "2222222222222222222222222222222222222222"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-superseded-approval",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          },
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 3,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true,
+            "supersedes_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "provenance": "verified"
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "matched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-goal",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-2",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-goal-owner",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/other-owner",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-wrong-policy",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@2",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        }
+      },
+      {
+        "id": "none-criterion-approved",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "criterion",
+              "repo": "example/synthetic",
+              "id": "criterion-1",
+              "revision": 1
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "criterion",
+                "repo": "example/synthetic",
+                "id": "criterion-1",
+                "revision": 1
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "matched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": true
+        },
+        "requirement_context": {
+          "policy_revision": "synthetic-policy@1",
+          "exception_authority": "domain-owner",
+          "goal_ref": {
+            "repo": "example/synthetic",
+            "id": "goal-1",
+            "revision": 1
+          },
+          "requirement_ref": {
+            "kind": "criterion",
+            "repo": "example/synthetic",
+            "id": "criterion-1",
+            "revision": 1
+          }
+        }
+      },
+      {
+        "id": "none-old-criterion-revision",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "criterion",
+              "repo": "example/synthetic",
+              "id": "criterion-1",
+              "revision": 1
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "criterion",
+                "repo": "example/synthetic",
+                "id": "criterion-1",
+                "revision": 1
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        },
+        "requirement_context": {
+          "policy_revision": "synthetic-policy@1",
+          "exception_authority": "domain-owner",
+          "goal_ref": {
+            "repo": "example/synthetic",
+            "id": "goal-1",
+            "revision": 1
+          },
+          "requirement_ref": {
+            "kind": "criterion",
+            "repo": "example/synthetic",
+            "id": "criterion-1",
+            "revision": 2
+          }
+        }
+      },
+      {
+        "id": "none-stale-reference-subject",
+        "reference": {
+          "version": 1,
+          "id": "reference-approved",
+          "type": "none",
+          "subject": {
+            "repo": "example/synthetic",
+            "commit": "1111111111111111111111111111111111111111"
+          },
+          "locator": {
+            "reason": "Claimant proposes no deployment applicability.",
+            "decision_ref": {
+              "repo": "example/synthetic",
+              "id": "decision-1",
+              "revision": 2
+            },
+            "requirement_ref": {
+              "kind": "policy-control",
+              "id": "requirement-qa",
+              "policy_ref": {
+                "repo": "example/synthetic",
+                "commit": "4444444444444444444444444444444444444444",
+                "path": ".github/review-policy.yml"
+              }
+            }
+          },
+          "owner_repo": "example/synthetic"
+        },
+        "available": [
+          {
+            "type": "decision",
+            "id": "decision-1",
+            "status": "approved",
+            "repo": "example/synthetic",
+            "revision": 2,
+            "scope": {
+              "subject": {
+                "repo": "example/synthetic",
+                "commit": "1111111111111111111111111111111111111111"
+              },
+              "policy_revision": "synthetic-policy@1",
+              "goal_ref": {
+                "repo": "example/synthetic",
+                "id": "goal-1",
+                "revision": 1
+              },
+              "requirement_ref": {
+                "kind": "policy-control",
+                "id": "requirement-qa",
+                "policy_ref": {
+                  "repo": "example/synthetic",
+                  "commit": "4444444444444444444444444444444444444444",
+                  "path": ".github/review-policy.yml"
+                }
+              }
+            },
+            "authority": "domain-owner",
+            "authorisation_verified": true
+          }
+        ],
+        "expected": {
+          "validation": "valid",
+          "resolution": "explicit-none",
+          "binding": "mismatched",
+          "freshness": "not-applicable",
+          "execution": "not-applicable",
+          "provenance": "verified",
+          "correspondence": "unknown",
+          "requirement_satisfied": false
+        },
+        "target": {
+          "repo": "example/synthetic",
+          "commit": "2222222222222222222222222222222222222222"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "case_count": 30,
+    "all_cases_offline": true,
+    "plain_PASS_is_proof": false
+  }
+}

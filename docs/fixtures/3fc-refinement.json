@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "id": "3fc-refinement",
+  "status": "synthetic",
+  "source_refs": [
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "a13813f4e578670cc6e0190fe87e9d36d744e9cb",
+      "path": "scripts/review-gate/evaluate.mjs",
+      "url": "https://github.com/ajfisher/3fc/blob/a13813f4e578670cc6e0190fe87e9d36d744e9cb/scripts/review-gate/evaluate.mjs"
+    },
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "9d8619638aeac9e22a1b08daf93d72ba082f0078",
+      "base_commit": "1b1257bba6d841d541e2ec0d062b3ceb819b269b",
+      "pr": 111,
+      "url": "https://github.com/ajfisher/3fc/pull/111",
+      "mutable_metadata": true
+    },
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "0eceddc8f09e569a3b771c863c68ccea8fee44b2",
+      "object_kind": "review",
+      "object_id": 4838370621,
+      "url": "https://github.com/ajfisher/3fc/pull/111#pullrequestreview-4838370621"
+    },
+    {
+      "repo": "ajfisher/3fc",
+      "commit": "9d8619638aeac9e22a1b08daf93d72ba082f0078",
+      "object_kind": "review",
+      "object_id": 4888118989,
+      "finding_comment_ids": [
+        3739981689,
+        3739981695
+      ],
+      "url": "https://github.com/ajfisher/3fc/pull/111#pullrequestreview-4888118989"
+    }
+  ],
+  "inputs": {
+    "repo": "example/synthetic",
+    "goal_revision": 1,
+    "revisions": [
+      {
+        "head": "1111111111111111111111111111111111111111",
+        "changes": [
+          {
+            "id": "change-1",
+            "revision": 1,
+            "meaning": "Reserve before external effect"
+          }
+        ]
+      },
+      {
+        "head": "2222222222222222222222222222222222222222",
+        "changes": [
+          {
+            "id": "change-1",
+            "revision": 2,
+            "meaning": "Reserve and retain ambiguous outcome"
+          }
+        ]
+      },
+      {
+        "head": "3333333333333333333333333333333333333333",
+        "changes": [
+          {
+            "id": "change-1",
+            "revision": 3,
+            "meaning": "Complete only owned reservation"
+          },
+          {
+            "id": "change-2",
+            "revision": 1,
+            "meaning": "Handle deletion concurrently"
+          }
+        ]
+      }
+    ],
+    "checkpoint": {
+      "head": "2222222222222222222222222222222222222222",
+      "acknowledged_changes": [
+        {
+          "id": "change-1",
+          "revision": 2
+        }
+      ],
+      "held_findings": [
+        "finding-1"
+      ]
+    },
+    "observations": [
+      {
+        "id": "observation-1",
+        "subject": "1111111111111111111111111111111111111111",
+        "execution": "success"
+      },
+      {
+        "id": "observation-2",
+        "subject": "2222222222222222222222222222222222222222",
+        "execution": "success"
+      }
+    ],
+    "findings": [
+      {
+        "id": "finding-1",
+        "status": "remediated",
+        "remediation_head": "3333333333333333333333333333333333333333",
+        "evidence": "synthetic-domain-assertion"
+      },
+      {
+        "id": "finding-2",
+        "status": "open",
+        "head": "3333333333333333333333333333333333333333",
+        "scenario": "Deletion races with accepted work"
+      }
+    ],
+    "review": {
+      "reviewed_commit": "3333333333333333333333333333333333333333",
+      "status": "completed",
+      "provenance": "verified",
+      "outstanding_findings": [
+        "finding-2"
+      ]
+    },
+    "ci": {
+      "head": "3333333333333333333333333333333333333333",
+      "execution": "success"
+    },
+    "execution_authority": {
+      "merge": false
+    }
+  },
+  "expected": {
+    "cumulative_change_ids": [
+      "change-1",
+      "change-2"
+    ],
+    "since_checkpoint_changes": [
+      {
+        "id": "change-1",
+        "revision": 3
+      },
+      {
+        "id": "change-2",
+        "revision": 1
+      }
+    ],
+    "stale_observation_ids": [
+      "observation-1",
+      "observation-2"
+    ],
+    "open_finding_ids": [
+      "finding-2"
+    ],
+    "review_currency": "current",
+    "review_disposition": "findings",
+    "converged": false,
+    "gate_outcome": "blocked",
+    "merge_authorised": false
+  }
+}
