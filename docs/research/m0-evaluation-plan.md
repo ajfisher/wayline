@@ -16,7 +16,9 @@ Status: **proposed tests and acceptance criteria**. M0 validates documentation a
 | No production code, confidential exports or cross-repo changes | Final changed-file inventory consists of Markdown and synthetic JSON only; inspect diff for source copying, real partner/prospect data, private logs, credentials and executable workflows. |
 | Reviewable PR with human decisions | One issue-linked PR; explicit D-01–D-08 decisions. Independent QA/architecture/engineering reviews and completed current-head GitHub Codex review, with findings dispositioned. AJ retains final decision. |
 
-## Fixture execution contract to implement later
+## Future research fixture execution contract
+
+These replay rules apply when their respective capabilities are implemented, not all at M1. In particular, full exception authorisation and transition lookup are deferred. The [M1 profile](../protocol/m1-profile.md) is the implementation boundary; the research corpus is not its release gate.
 
 Load each fixture offline and reject unsupported fixture versions. Check unique IDs, reference integrity, valid exact source SHAs and expected case counts before evaluating behaviour. The synthetic store is the only source available to the harness; real `source_refs` are provenance, not runtime test inputs. Never contact the source repositories or model providers during replay.
 
@@ -34,26 +36,17 @@ For the historical-shaped fixtures, compare exact expected ID sets and revisions
 
 ## M1: smallest observable vertical slice
 
-Resolve D-01–D-04 and D-08 before implementation choices depend on them. Default recommendation is a small Node 24 ESM CLI, subject to AJ's decision; this is a tooling preference, not a benchmark result.
+The concise [M1 implementation profile](../protocol/m1-profile.md) defines required/deferred capabilities, two immediate scope decisions and a testable Market Radar demonstration. Required: repository inspection, init/doctor/plan, source/check/review observations, explicit unknowns and preservation of existing controls. No full gate, exception lifecycle, semantic extractor or runner is needed.
 
-| Command/capability | Proposed behaviour | Observable acceptance |
-| --- | --- | --- |
-| `init` | Inspect a designated repo and prepare a minimal bootstrap proposal in memory. Default observation mode; report existing agent guidance, policy, CI, specs and invariants. M1 write/apply semantics need separate approval. | Two runs against the same snapshot propose the same content without duplicating files or changing the repo. Existing AGENTS/CLAUDE instructions and controls appear as preservation constraints. |
-| `doctor` | Read installation/version drift and available GitHub metadata using existing credentials; distinguish unsupported config, missing controls, denied access and unknown state. | Malformed/absent policy produces explicit diagnostics; 403/ambiguous 404/network failure does not masquerade as an empty healthy repository. Dirty checkout is reported; no overwrite occurs. |
-| `plan` | Render exact proposed repo-local changes plus separate external/admin prerequisites. Include source snapshot and rationale; default preview only. | No filesystem/GitHub mutation, no implicit deployment/merge authority. Existing guides/workflows are reconciled through targeted proposed additions. Repeated output is stable apart from explicitly identified observation times. |
-| Observe-only evidence inspection | Report source/check/review identity, current/stale/unavailable status and unsupported evidence adapters; show acceptance correspondence as unknown unless a scoped assessment exists. | Concurrent CI/review arrival produces the same final combined report. Unsupported resolver types, partial pagination and current-head races remain pending/unknown. |
-
-Market Radar at the recorded tree is the first adoption sample. Create an offline synthetic tree shaped like its governance layout for destructive/invalid-config tests; use real source read-only for inventory comparison. No partner data, live model call, gate installation or issue #10 remediation belongs to M1 proof by default. Full evidence execution, semantic extraction and runner exercises remain later milestones.
-
-Additional M1 tests to add: unknown protocol/config major version; incompatible adapter; protected workflow changes in a PR; same-name check from an untrusted producer; repeated init/plan with pre-existing instructions; missing base/stack ancestry; unrelated successful test; stale human authorisation; goal revision invalidates acceptance; mixed evidence snapshot; and preservation of existing CI/coverage requirements. M0 fixtures are a seed corpus, not exhaustive coverage.
+When implementing M1, select existing source/check/review cases from evidence-adversarial and snapshot/order cases from gate-refresh; test their observable facts without requiring full-gate publication or claim acceptance. Add only focused command tests for repeatability, no writes, existing-guidance/control preservation, access/version diagnostics and changed-head/incomplete-collection handling. Exception/criterion/transition matrices, semantic recall and bounded remediation are future capability tests. No comprehensive fixture expansion is part of this refinement.
 
 ## Evaluation method and release criteria
 
-For the seeded cases require every expected assertion and visibility requirement to hold; report numerator/denominator separately for valid reference resolution, mismatch detection and material semantic-change recall. A single omitted labelled material change fails the seeded semantic view. Do not extrapolate this small deliberately authored corpus to production defect rates.
+For seeded cases within the capability being evaluated, require every expected assertion and visibility requirement to hold; report numerator/denominator separately for valid reference resolution, mismatch detection and material semantic-change recall. A single omitted labelled material change fails the future seeded semantic view; semantic recall is not an M1 requirement. Do not extrapolate this small deliberately authored corpus to production defect rates.
 
 Before adding probabilistic audits, obtain an independent human-labelled held-out corpus with criterion/evidence correspondence and material-change regions; report precision, recall, disagreement and unknowns per task. Preserve negative controls such as long persuasive packets with irrelevant evidence. Jev scores must remain exploratory until calibrated against those labels. No score alone grants approval.
 
-Pilot metrics to collect later: interventions per supported claim, current-head review convergence, time to human decision, unresolved/unknown share, spend per claim and escaped defects. Define observation windows and denominators before comparing runs. Exact live spend/retry limits are AJ's D-07 decision, not the invented fixture numbers.
+Verification efficiency is a design constraint: automatically collect evidence, scale additional verification to risk/uncertainty and require each additional process rule to justify its failure-prevention purpose and overhead. Existing mandatory controls retain authority. Later measure verification wall time, active human time and model cost (including failed/retried checks) per unique verified behavioural claim, with explicit snapshot/criterion identity, observation windows, denominators and unknown share. Do not equate concurrent stage totals with elapsed time or report a zero-claim ratio as zero. M1 needs lightweight collection timings and zero model calls, not a measurement platform. Other future metrics include review convergence, decision time and escaped defects. Exact live spend/retry limits remain AJ's D-07 decision, not the invented fixture numbers.
 
 M0 delivery validation uses JSON parsing, ID/reference/source-path consistency and manual contract review. These checks establish fixture integrity only. Source code tests, builds, browser work and model experiments are not necessary for this documentation-only change. Any later resource-intensive validation must own one monitored process group, preserve its session to observed exit, obey the 4 GiB default RSS ceiling for Node tests, and verify cleanup before another run.
 

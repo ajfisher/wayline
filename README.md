@@ -17,6 +17,7 @@ The aim is to coordinate bounded coding-agent work while keeping the original go
 
 - [Implementation extraction map](docs/research/extraction-map.md)
 - [v0 protocol proposal and unresolved decisions](docs/protocol/v0-proposal.md)
+- [Smallest useful M1 implementation profile](docs/protocol/m1-profile.md)
 - [Typed evidence references](docs/protocol/evidence-refs.md)
 - [Synthetic fixtures](docs/fixtures/README.md)
 - [Evaluation and M1 proof plan](docs/research/m0-evaluation-plan.md)

@@ -2,6 +2,10 @@
 
 Status: **proposal, not an implemented resolver or accepted contract**. Source motivation: [extraction map K/E/G/T](../research/extraction-map.md). Current packet parsers check evidence presence; this design adds identity and inspection without claiming mechanical proof of arbitrary behaviour.
 
+M1 implements only source/check/review inspection under the [M1 profile](m1-profile.md). The other types, decision lookup and transition rules are future research contracts. Unsupported types produce explicit diagnostics; M1 need not build or execute their resolvers or fixture matrices.
+
+An authorised exception is a policy decision, not proof of behaviour. The research `none` shape links a reason/requirement to a proposed decision record; evidence can establish that decision's provenance without establishing the behavioural claim. A future contract may move this link out of the evidence-reference union. Preserve the research examples pending that decision. M1 reports exception inputs as unsupported/unresolved and cannot apply them to waive controls.
+
 ## Grammar
 
 The canonical proposed reference is a JSON object, not a free-text URL. Markdown may display a generated link, but the structured record is authoritative. All examples in [fixtures](../fixtures/README.md) are synthetic unless explicitly inside `source_refs`.

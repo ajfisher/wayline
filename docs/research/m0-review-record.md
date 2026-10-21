@@ -2,6 +2,12 @@
 
 Status: inspection evidence for this documentation/fixture proposal, 20 October 2026. Future resolver/gate/runner behaviour has not been executed. Review provenance for the final committed head is recorded in the linked PR conversation; any later head change requires renewed automated review.
 
+## Bounded M1 scope refinement, 21 October 2026
+
+At AJ's request, added the concise [M1 implementation profile](../protocol/m1-profile.md) and reconciled the proposal, evidence grammar, evaluation plan and fixture guidance with it. M1 requires repository inspection, preview-only init/doctor/plan and source/check/review observations; the wider record graph, exception lifecycle, semantic extraction and orchestration remain future research. An authorised exception is a policy decision linked to evidence, not behavioural proof. Only bootstrap write scope and initial intent input remain immediate scope choices. Added proportional-verification and process-rule purpose/overhead criteria plus future verification-time/model-cost-per-verified-claim definitions. Mandatory repository controls and human authority are preserved.
+
+One focused read-only architecture recheck found no material contradiction in scope, safety/authority, demonstration or metrics. Bounded local validation exited 0: eight Markdown files, 32 local links/anchors, all 12 JSON fixtures byte-for-byte unchanged, and a 1,030-word M1 profile; diff whitespace passed. No further comprehensive review or fixture expansion was undertaken. No implementation, cross-repository writes or model experiments were added. Current-head GitHub review must be renewed after committing this refinement; its receipt belongs in the PR conversation.
+
 ## Independent reviews
 
 Three dedicated `gpt-6.1-sol` subagents reviewed the working draft independently: QA at medium reasoning, architecture and engineering at high reasoning. All were explicitly read-only and prohibited from launching tests, builds, browsers, model-provider calls or further agents. Engineering independently inspected the two pinned implementation trees. QA and architecture inspected the proposal/fixtures. These are draft reviews, not a claim of independent runtime validation or human approval.
