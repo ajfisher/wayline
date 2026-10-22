@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFile, symlink, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { inspectRepository, renderReport } from '../src/inspect.mjs';
-import { accessible, git, repository, write, preservationSnapshot } from './helpers.mjs';
+import { inspectRepository as inspectActual, renderReport } from '../src/inspect.mjs';
+import { accessible, fixtureGit, git, repository, write, preservationSnapshot } from './helpers.mjs';
+
+const inspectRepository = (directory, options) => inspectActual(directory, { git: fixtureGit, ...options });
 
 const options = { base: 'main', github: accessible };
 

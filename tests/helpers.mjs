@@ -3,10 +3,19 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { inspectGit } from '../src/git.mjs';
+import { runReadCommand } from '../src/process.mjs';
+
+// Synthetic repositories must not inherit runner LFS/other global filters. Local test
+// configuration remains active, including the hostile-filter regression.
+const fixtureEnv = (env) => ({ ...env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' });
+export const fixtureGit = (directory, options) => inspectGit(directory, { ...options,
+  run: (command, args, commandOptions) => runReadCommand(command, args, { ...commandOptions, env: fixtureEnv(commandOptions.env) }),
+});
 
 export function git(root, ...args) {
   return execFileSync('git', ['--no-optional-locks', '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', '-c', 'gc.auto=0', ...args],
-    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    { cwd: root, env: fixtureEnv(process.env), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
 export async function write(root, file, text) {
