@@ -2,7 +2,19 @@
 
 Wayline is an experimental, locally installed development control tool for **intent-driven, evidence-backed autonomous software delivery**.
 
-The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. This repository currently contains the **M0 discovery foundation**, not a working CLI.
+The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. The M0 research is retained; **M1a provides a read-only development inspector**. The init/doctor/plan previews and evidence observations are not implemented yet.
+
+## Try the M1a inspector
+
+Requires Node 24+, Git, and optionally an already authenticated `gh` for one GitHub repository-metadata GET. No dependencies to install and no model calls.
+
+```sh
+node scripts/inspect.mjs /path/to/repository --base main
+node scripts/inspect.mjs /path/to/repository --base main --offline --json
+npm test
+```
+
+Use `--offline` to make no network request. The inspector never runs target tests/scripts, installs files, changes GitHub state or publishes a gate. An exit code of zero means a report was produced, not that repository controls passed. See the [M1a report contract, diagnostics and limitations](docs/implementation/m1a.md).
 
 ## Start here
 
@@ -30,4 +42,4 @@ Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in o
 
 ## Status
 
-M0 is a proposal and protocol-comparison milestone. No daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
+M1a implements repository discovery and diagnostics only, under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1b–M1d have not started. No daemon, autonomous merge, production deployment or review policy enforcement is implemented here.

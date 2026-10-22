@@ -1,6 +1,6 @@
 # M1 implementation profile
 
-Status: **proposed first implementation slice for AJ's architectural acceptance**. This profile narrows the [v0 research proposal](v0-proposal.md); the full record model and fixture corpus are not M1 dependencies. M1 succeeds when Market Radar can be inspected usefully without replacing its controls or building a delivery engine.
+Status: **M1 subset accepted in [issue #4](https://github.com/ajfisher/wayline/issues/4), 22 October 2026**. This profile narrows the [v0 research proposal](v0-proposal.md); the full record model and fixture corpus are not M1 dependencies. The current task is M1a inspection/diagnostics only; M1b previews, M1c evidence observations and M1d demonstration remain separate stages. M1 succeeds when Market Radar can be inspected usefully without replacing its controls or building a delivery engine.
 
 ## Required for M1
 
@@ -41,6 +41,6 @@ Use the [recorded adoption snapshot](../fixtures/README.md#source-provenance-and
 3. Deny access, use an unsupported config/reference, supply stale evidence and change head during collection. Each produces a specific diagnostic and unknown/unresolved state, never healthy by omission. No exception mechanism is needed to demonstrate these outcomes.
 4. Report inspected/unsupported controls, collection time and zero model cost. AJ can identify existing protections, proposed bootstrap changes and evidence gaps without reconstructing the repository by hand. Source/check/review tests for this scope pass; the full M0 research corpus is not a release gate.
 
-## Decisions still needed before building
+## Accepted first-slice decisions
 
-Only two scope choices need AJ's decision: **(1)** keep `init`/`plan` preview-only, or permit a narrowly specified configuration write; recommend preview-only, deferring apply semantics. **(2)** use existing issue/spec links as initial intent, or require new durable Wayline intent records; recommend existing links, deferring the full record graph. Both narrow D-01. Acceptance of this profile settles the proposed M1 subset of D-02/D-03/D-08: three evidence types, explicit unknowns, diagnostic-only reporting and unsupported-version diagnostics. D-04–D-07 and migration/enforcement decisions remain deferred until their capabilities are built. Packaging, formatting and adapter internals are implementation choices within this boundary, not additional architectural approval stages.
+AJ accepted **(1)** preview-only init/plan, with no apply or repository configuration writes, and **(2)** existing issue/spec links as initial intent, with no mandatory new Wayline record graph. Both narrow D-01. Issue #4 also accepts the M1 subset of D-02/D-03/D-08: source/check/review inspection, explicit unknowns, diagnostic-only reporting and unsupported-version diagnostics. These are staged across M1a–M1d; acceptance does not authorise implementing later stages during M1a. D-04–D-07 and migration/enforcement decisions remain deferred. Packaging, formatting and adapter internals are implementation choices within this boundary, not additional architectural approval stages.

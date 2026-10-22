@@ -1,6 +1,6 @@
 # Wayline agent operating instructions
 
-Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous software delivery. Start at [docs/intent.md](docs/intent.md). The current assigned design task is [issue #1](https://github.com/ajfisher/wayline/issues/1).
+Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous software delivery. Start at [docs/intent.md](docs/intent.md). The current implementation task is M1a only under [issue #4](https://github.com/ajfisher/wayline/issues/4), following merged M0 [issue #1](https://github.com/ajfisher/wayline/issues/1).
 
 ## Source and trust
 
@@ -21,11 +21,11 @@ Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous soft
 - Prefer a simple manually run CLI over a service or daemon for v0.
 - Never assume a test that passed proves an unrelated behavioural claim.
 
-## First milestone: discovery only
+## Milestone boundaries
 
-The initial M0 task is **protocol discovery and evaluation planning**, not coding `wayline` CLI, changing GitHub protection, auto-merging or deploying anything. See [docs/m0-codex-brief.md](docs/m0-codex-brief.md).
+M0 completed protocol discovery and evaluation planning. Its [brief](docs/m0-codex-brief.md) and research remain historical design context, not an implementation backlog. The accepted [M1 profile](docs/protocol/m1-profile.md) and explicit task scope govern implementation.
 
-Return a proposed protocol with source citations, synthetic fixtures, tests to add, and unresolved decisions in a PR. Stop when an architecture or authority decision requires a person.
+M1a implements read-only repository inspection, diagnostics and executable tests inside Wayline. Other repositories remain read-only. Do not start M1b previews, M1c evidence observations or M1d Market Radar demonstration without a new instruction. No GitHub permission changes, enforcement, paid provider calls or merge authority are implied. Stop when an architecture or authority decision requires a person.
 
 ## Change control
 
