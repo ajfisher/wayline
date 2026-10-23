@@ -5,7 +5,9 @@ import { createGitHubAdapter } from '../src/github.mjs';
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true,
     options: { json: { type: 'boolean' }, offline: { type: 'boolean' }, base: { type: 'string' } } });
-  if (positionals.length > 1) throw new Error('Use one repository path.');
+  if (positionals.length > 1) {
+    throw new Error('Use one repository path.');
+  }
   const report = await inspectRepository(positionals[0] ?? '.', {
     base: values.base, github: createGitHubAdapter({ offline: values.offline }),
   });

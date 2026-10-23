@@ -4,18 +4,27 @@ export function githubIdentity(remote) {
   let owner;
   let name;
   const scp = /^git@github\.com:([\w.-]+)\/([\w.-]+)$/.exec(remote);
-  if (scp) [, owner, name] = scp;
-  else {
+  if (scp) {
+    [, owner, name] = scp;
+  } else {
     try {
       const url = new URL(remote);
-      if (!['https:', 'ssh:'].includes(url.protocol) || url.hostname !== 'github.com' || url.port || url.search || url.hash) return null;
+      if (!['https:', 'ssh:'].includes(url.protocol) || url.hostname !== 'github.com' || url.port || url.search || url.hash) {
+        return null;
+      }
       const match = /^\/([\w.-]+)\/([\w.-]+)$/.exec(url.pathname);
-      if (!match) return null;
+      if (!match) {
+        return null;
+      }
       [, owner, name] = match;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
   name = name.replace(/\.git$/, '');
-  if (!owner || !name || [owner, name].some((part) => part === '.' || part === '..')) return null;
+  if (!owner || !name || [owner, name].some((part) => part === '.' || part === '..')) {
+    return null;
+  }
   return `${owner}/${name}`.toLowerCase();
 }
 
@@ -26,7 +35,9 @@ export async function inspectGit(directory, { base, run = runReadCommand } = {})
   let cwd = directory;
   const git = (args) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { cwd, env });
   const root = await git(['rev-parse', '--show-toplevel']);
-  if (!root.ok) return { state: root.state, root: null };
+  if (!root.ok) {
+    return { state: root.state, root: null };
+  }
   cwd = root.stdout.replace(/\r?\n$/, '');
   // Status can execute clean/process filters. M1a deliberately leaves dirty state unknown
   // instead of trying to reproduce arbitrary target transforms safely.
@@ -35,7 +46,8 @@ export async function inspectGit(directory, { base, run = runReadCommand } = {})
   const [head, branch, status, files, remote] = await Promise.all([
     git(['rev-parse', '--verify', 'HEAD^{commit}']),
     git(['symbolic-ref', '--quiet', '--short', 'HEAD']),
-    filtersAbsent ? git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=all'])
+    filtersAbsent
+      ? git(['status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignore-submodules=all'])
       : Promise.resolve({ ok: false, state: filters.ok ? 'unsupported' : filters.state, stdout: '' }),
     git(['ls-files', '--cached', '--others', '--exclude-standard', '--full-name', '-z']),
     git(['remote', 'get-url', 'origin']),
