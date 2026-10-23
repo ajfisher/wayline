@@ -28,6 +28,10 @@ npm run check      # Lint, then run the serial resource-guarded tests
 
 The flat ESLint configuration uses recommended correctness rules and Stylistic conventions: two-space indentation, single quotes, semicolons and explicit control-flow braces. CI reports lint and tests separately; warnings fail lint. EditorConfig supplies matching whitespace defaults. Development checks apply to Wayline, not repositories it inspects.
 
+`make lint`, `make lint-fix`, `make test` and `make check` provide the same commands; Make targets run serially. Use `make hooks` once per checkout to opt into the tracked pre-commit hook. Installation preserves existing Git hooks or `core.hooksPath` and declines shared linked-worktree configuration; integrate manually in those cases. Nothing installs hooks during `npm ci` or inspector use.
+
+The hook runs lint without fixing or staging files. It rejects unstaged or untracked JavaScript/tooling inputs (even ignored inputs outside `node_modules`), so the checked files match the index; stage, stash or remove those inputs first. It does not run tests: use `make check` before pushing. Hooks provide local feedback; CI checks the committed tree. To disable this setup, run `git config --local --unset core.hooksPath` only if its value is still `.githooks`.
+
 ## Start here
 
 - [Project intent and scope](docs/intent.md)

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Avoid approving a staged version different from the files ESLint reads.
+if ! git diff --quiet -- '*.js' '*.mjs' '*.cjs' package.json package-lock.json; then
+  echo 'Stage or stash JavaScript/tooling changes before committing; lint checks the working tree.' >&2
+  exit 1
+fi
+
+# ESLint also reads untracked files, including higher-priority configuration.
+untracked=$(git ls-files --others --exclude=node_modules/ -- '*.js' '*.mjs' '*.cjs' package.json package-lock.json)
+if test -n "$untracked"; then
+  echo 'Stage or remove untracked JavaScript/tooling inputs before committing.' >&2
+  exit 1
+fi
+
+exec npm run lint
