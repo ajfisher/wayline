@@ -39,7 +39,17 @@ test('known repository: identity, base/head, controls, intent pointers and no au
   assert.equal(metadata.modelCalls, 0);
   assert.equal(metadata.modelCost, 0);
   assert(metadata.elapsedMs >= 0);
-  assert(renderReport({ inspection: report }).includes('not a gate assessment'));
+  const human = renderReport({ inspection: report });
+  assert(human.includes('not a gate assessment'));
+  assert(human.includes('Intent pointers (discovered; targets unverified):'));
+  const documentPointer = '  source: AGENTS.md | type: document | target: docs/intent.md';
+  const issuePointer = '  source: AGENTS.md | type: github-work-item | target: https://github.com/example/synthetic/issues/4';
+  assert(human.includes(documentPointer));
+  assert(human.includes(issuePointer));
+  assert(human.indexOf(documentPointer) < human.indexOf(issuePointer));
+  assert(human.includes('Package script names (not executed):\n  package.json: qa, test'));
+  assert(!human.includes('do-not-execute'));
+  assert(!/[\p{Cc}\p{Cf}]/u.test(human.replaceAll('\n', '')));
 });
 
 test('inspection preserves all target files, Git index/config, scripts and dirty state; repeatable substantive output', async (t) => {
@@ -50,6 +60,7 @@ test('inspection preserves all target files, Git index/config, scripts and dirty
   const first = await inspectRepository(root, options);
   const second = await inspectRepository(root, options);
   assert.deepEqual(first.inspection, second.inspection);
+  assert.equal(renderReport(first), renderReport(second));
   assert.equal(first.inspection.repository.dirty, true);
   assert.deepEqual(await preservationSnapshot(root), before);
 });
@@ -60,6 +71,9 @@ test('no configuration or workflows is explicit uncertainty, without creating fi
   assert.equal(inspection.configuration.state, 'absent');
   assert(inspection.diagnostics.some((d) => d.code === 'CONFIG_ABSENT'));
   assert(inspection.diagnostics.some((d) => d.code === 'CI_UNKNOWN' && d.state === 'unknown'));
+  const human = renderReport({ inspection });
+  assert(human.includes('Intent pointers (discovered; targets unverified):\n  None discovered; coverage may be incomplete.'));
+  assert(human.includes('Package script names (not executed):\n  None discovered; package content may be absent, unreadable or have no scripts.'));
   await assert.rejects(readFile(join(root, '.wayline/config.json')), { code: 'ENOENT' });
 });
 
@@ -170,10 +184,19 @@ test('development entry point emits parseable JSON offline and rejects unknown c
 });
 
 test('human output escapes repository-controlled terminal commands', async (t) => {
-  const root = await repository(t, { 'docs/spec-\u001b]52;clipboard\u0007.md': 'synthetic only' });
+  const target = 'docs/spec-\u001b]52;clipboard\u0007.md';
+  const root = await repository(t, {
+    [target]: '[intent](intent.md)',
+    'AGENTS.md': `[intent](${target})`,
+    'package.json': JSON.stringify({ scripts: { 'qa-\u001b': 'do-not-execute' } }),
+  });
   const report = await inspectRepository(root, options);
   const human = renderReport(report);
   assert(!human.includes('\u001b'));
   assert(!human.includes('\u0007'));
   assert(human.includes('\\u{1b}'));
+  assert(human.includes('source: AGENTS.md | type: document | target: docs/spec-\\u{1b}]52;clipboard\\u{7}.md'));
+  assert(human.includes('source: docs/spec-\\u{1b}]52;clipboard\\u{7}.md | type: document | target: docs/intent.md'));
+  assert(human.includes('package.json: qa-\\u{1b}'));
+  assert(!human.includes('do-not-execute'));
 });
