@@ -32,19 +32,35 @@ export async function inspectRepository(directory, {
   } else {
     inspection.repository = { root: snapshot.root, head: snapshot.head, branch: snapshot.branch,
       base: snapshot.base, dirty: snapshot.dirty, githubRepository: snapshot.repository };
-    if (!snapshot.head) diagnostic('HEAD_UNKNOWN', 'unknown', 'No committed HEAD could be resolved; an unborn branch or unreadable metadata is possible.');
-    if (!snapshot.base.commit) diagnostic('BASE_UNKNOWN', 'unknown', 'Base commit is unavailable; provide an existing local ref with --base.');
-    if (snapshot.dirty) diagnostic('WORKTREE_DIRTY', 'dirty', 'Inventory includes working-tree changes, not just committed content.');
-    if (snapshot.statusState !== 'available') diagnostic('WORKTREE_STATE_UNKNOWN', snapshot.statusState, 'Dirty state could not be read.');
-    if (snapshot.filesState !== 'available') diagnostic('FILE_DISCOVERY_INCOMPLETE', snapshot.filesState, 'Git file discovery failed; inventory is partial.', null, 'error');
+    if (!snapshot.head) {
+      diagnostic('HEAD_UNKNOWN', 'unknown', 'No committed HEAD could be resolved; an unborn branch or unreadable metadata is possible.');
+    }
+    if (!snapshot.base.commit) {
+      diagnostic('BASE_UNKNOWN', 'unknown', 'Base commit is unavailable; provide an existing local ref with --base.');
+    }
+    if (snapshot.dirty) {
+      diagnostic('WORKTREE_DIRTY', 'dirty', 'Inventory includes working-tree changes, not just committed content.');
+    }
+    if (snapshot.statusState !== 'available') {
+      diagnostic('WORKTREE_STATE_UNKNOWN', snapshot.statusState, 'Dirty state could not be read.');
+    }
+    if (snapshot.filesState !== 'available') {
+      diagnostic('FILE_DISCOVERY_INCOMPLETE', snapshot.filesState, 'Git file discovery failed; inventory is partial.', null, 'error');
+    }
     const workflows = await workflowPaths(snapshot.root);
-    if (!['available', 'absent'].includes(workflows.state)) diagnostic('WORKFLOW_DISCOVERY_INCOMPLETE', workflows.state, 'Workflow directory could not be safely listed.', '.github/workflows', 'error');
+    if (!['available', 'absent'].includes(workflows.state)) {
+      diagnostic('WORKFLOW_DISCOVERY_INCOMPLETE', workflows.state, 'Workflow directory could not be safely listed.', '.github/workflows', 'error');
+    }
     const paths = [...new Set([...snapshot.files, ...knownPaths, ...workflows.paths])].sort();
     for (const file of paths) {
       const roles = rolesFor(file);
-      if (!roles.length) continue;
+      if (!roles.length) {
+        continue;
+      }
       const result = await readFile(snapshot.root, file);
-      if (result.state === 'absent' && !snapshot.files.includes(file) && file !== '.wayline/config.json') continue;
+      if (result.state === 'absent' && !snapshot.files.includes(file) && file !== '.wayline/config.json') {
+        continue;
+      }
       const entry = { path: file, roles, state: result.state, preserve: result.state !== 'absent' || snapshot.files.includes(file), sha256: result.sha256 ?? null };
       inspection.inventory.push(entry);
       if (result.state !== 'present') {
@@ -56,7 +72,9 @@ export async function inspectRepository(directory, {
         if (result.state === 'present') {
           try {
             const config = JSON.parse(result.text);
-            if (!config || typeof config !== 'object' || Array.isArray(config) || !Number.isInteger(config.version)) throw new Error('invalid');
+            if (!config || typeof config !== 'object' || Array.isArray(config) || !Number.isInteger(config.version)) {
+              throw new Error('invalid');
+            }
             inspection.configuration.version = config.version;
             if (config.version !== 1) {
               inspection.configuration.state = 'unsupported';
@@ -66,24 +84,43 @@ export async function inspectRepository(directory, {
             inspection.configuration.state = 'invalid';
             diagnostic('CONFIG_INVALID', 'invalid', 'Expected a JSON object with integer version. Configuration was not interpreted.', file, 'error');
           }
-        } else if (result.state === 'absent') diagnostic('CONFIG_ABSENT', 'absent', 'No Wayline configuration; inspection does not require creating one.', file, 'info');
+        } else if (result.state === 'absent') {
+          diagnostic('CONFIG_ABSENT', 'absent', 'No Wayline configuration; inspection does not require creating one.', file, 'info');
+        }
       }
-      if (result.state !== 'present') continue;
-      if (roles.some((role) => ['guidance', 'intent'].includes(role))) inspection.intentPointers.push(...pointersIn(result.text, file));
+      if (result.state !== 'present') {
+        continue;
+      }
+      if (roles.some((role) => ['guidance', 'intent'].includes(role))) {
+        inspection.intentPointers.push(...pointersIn(result.text, file));
+      }
       if (file === 'package.json') {
         try {
           const scripts = JSON.parse(result.text).scripts;
           entry.scriptNames = scripts && typeof scripts === 'object' && !Array.isArray(scripts) ? Object.keys(scripts).sort() : [];
-        } catch { diagnostic('PACKAGE_INVALID', 'invalid', 'Package scripts could not be inventoried.', file, 'error'); }
+        } catch {
+          diagnostic('PACKAGE_INVALID', 'invalid', 'Package scripts could not be inventoried.', file, 'error');
+        }
       }
     }
-    if (!inspection.inventory.some((entry) => entry.roles.includes('guidance') && entry.state === 'present')) diagnostic('GUIDANCE_UNKNOWN', 'unknown', 'No readable agent guidance discovered; repository authority rules are not established.');
-    if (!inspection.inventory.some((entry) => entry.roles.includes('workflow') && entry.state === 'present')) diagnostic('CI_UNKNOWN', 'unknown', 'No readable CI workflow discovered; this does not establish that CI is absent or optional.');
+    if (!inspection.inventory.some((entry) => entry.roles.includes('guidance') && entry.state === 'present')) {
+      diagnostic('GUIDANCE_UNKNOWN', 'unknown', 'No readable agent guidance discovered; repository authority rules are not established.');
+    }
+    if (!inspection.inventory.some((entry) => entry.roles.includes('workflow') && entry.state === 'present')) {
+      diagnostic('CI_UNKNOWN', 'unknown', 'No readable CI workflow discovered; this does not establish that CI is absent or optional.');
+    }
     if (snapshot.repository) {
-      try { inspection.github = await github.inspectAccess(snapshot.repository); }
-      catch { inspection.github = { state: 'unavailable', scope: 'repository-metadata', status: null }; }
-    } else diagnostic('GITHUB_IDENTITY_UNKNOWN', 'unknown', 'Origin is absent or not a supported github.com repository; no GitHub request made.');
-    if (inspection.github.state !== 'accessible') diagnostic('GITHUB_ACCESS_UNKNOWN', inspection.github.state, 'Repository metadata access was not established; check/review/settings access remains unknown.');
+      try {
+        inspection.github = await github.inspectAccess(snapshot.repository);
+      } catch {
+        inspection.github = { state: 'unavailable', scope: 'repository-metadata', status: null };
+      }
+    } else {
+      diagnostic('GITHUB_IDENTITY_UNKNOWN', 'unknown', 'Origin is absent or not a supported github.com repository; no GitHub request made.');
+    }
+    if (inspection.github.state !== 'accessible') {
+      diagnostic('GITHUB_ACCESS_UNKNOWN', inspection.github.state, 'Repository metadata access was not established; check/review/settings access remains unknown.');
+    }
   }
   inspection.intentPointers = [...new Map(inspection.intentPointers.map((pointer) => [JSON.stringify(pointer), pointer])).values()]
     .sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : JSON.stringify(a) > JSON.stringify(b) ? 1 : 0);

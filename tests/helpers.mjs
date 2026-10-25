@@ -30,8 +30,11 @@ export async function repository(t, files = {}) {
   git(root, 'config', 'user.name', 'Synthetic Test');
   git(root, 'config', 'user.email', 'synthetic@example.invalid');
   git(root, 'remote', 'add', 'origin', 'https://github.com/example/synthetic.git');
-  for (const [file, text] of Object.entries({ 'README.md': '# Synthetic repository\n', ...files })) await write(root, file, text);
-  git(root, 'add', '.'); git(root, 'commit', '-m', 'synthetic baseline');
+  for (const [file, text] of Object.entries({ 'README.md': '# Synthetic repository\n', ...files })) {
+    await write(root, file, text);
+  }
+  git(root, 'add', '.');
+  git(root, 'commit', '-m', 'synthetic baseline');
   return root;
 }
 
@@ -41,10 +44,15 @@ export async function preservationSnapshot(root) {
   const result = {};
   async function walk(directory, prefix = '') {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
-      if (entry.name === '.git') continue;
+      if (entry.name === '.git') {
+        continue;
+      }
       const relative = `${prefix}${entry.name}`;
-      if (entry.isDirectory()) await walk(join(directory, entry.name), `${relative}/`);
-      else if (entry.isFile()) result[relative] = createHash('sha256').update(await readFile(join(directory, entry.name))).digest('hex');
+      if (entry.isDirectory()) {
+        await walk(join(directory, entry.name), `${relative}/`);
+      } else if (entry.isFile()) {
+        result[relative] = createHash('sha256').update(await readFile(join(directory, entry.name))).digest('hex');
+      }
     }
   }
   await walk(root);

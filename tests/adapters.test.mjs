@@ -12,8 +12,12 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { repository, write, git } from './helpers.mjs';
 
 test('remote identity normalises supported GitHub transports without emitting credentials', () => {
-  for (const remote of ['git@github.com:Example/Synthetic.git', 'https://token:secret@github.com/Example/Synthetic.git', 'ssh://git@github.com/Example/Synthetic']) assert.equal(githubIdentity(remote), 'example/synthetic');
-  for (const remote of ['https://github.com.evil/example/repo', 'https://github.com:8443/example/repo', 'file:///tmp/repo', 'https://gitlab.com/example/repo', 'https://github.com/a/b?token=secret', 'https://github.com/../repo']) assert.equal(githubIdentity(remote), null);
+  for (const remote of ['git@github.com:Example/Synthetic.git', 'https://token:secret@github.com/Example/Synthetic.git', 'ssh://git@github.com/Example/Synthetic']) {
+    assert.equal(githubIdentity(remote), 'example/synthetic');
+  }
+  for (const remote of ['https://github.com.evil/example/repo', 'https://github.com:8443/example/repo', 'file:///tmp/repo', 'https://gitlab.com/example/repo', 'https://github.com/a/b?token=secret', 'https://github.com/../repo']) {
+    assert.equal(githubIdentity(remote), null);
+  }
 });
 
 test('Git reads disable fsmonitor, clear inherited Git context, and pass hostile refs as data', async () => {
@@ -30,15 +34,22 @@ test('Git reads disable fsmonitor, clear inherited Git context, and pass hostile
     const base = calls.find(({ args }) => args.includes('--bad-option^{commit}'));
     assert(base.args.indexOf('--end-of-options') < base.args.indexOf('--bad-option^{commit}'));
   } finally {
-    if (old === undefined) delete process.env.GIT_WORK_TREE;
-    else process.env.GIT_WORK_TREE = old;
+    if (old === undefined) {
+      delete process.env.GIT_WORK_TREE;
+    } else {
+      process.env.GIT_WORK_TREE = old;
+    }
   }
 });
 
 test('uncertain filter discovery cannot authorise a Git status command', async () => {
   const snapshot = await inspectGit('/synthetic/path', { run: async (_command, args) => {
-    if (args.includes('--show-toplevel')) return { ok: true, stdout: '/synthetic/path\n', state: 'available' };
-    if (args.includes('--get-regexp')) return { ok: false, stdout: '', exitCode: 1, cleanup: 'unknown', state: 'unavailable' };
+    if (args.includes('--show-toplevel')) {
+      return { ok: true, stdout: '/synthetic/path\n', state: 'available' };
+    }
+    if (args.includes('--get-regexp')) {
+      return { ok: false, stdout: '', exitCode: 1, cleanup: 'unknown', state: 'unavailable' };
+    }
     assert(!args.includes('status'), 'unknown cleanup is not a successful empty filter query');
     return { ok: true, stdout: '', state: 'available' };
   } });
@@ -73,11 +84,15 @@ test('offline and unsupported identities never invoke GitHub', async () => {
 });
 
 test('reader distinguishes permission denial, non-file, path traversal and absent files', async (t) => {
-  const denied = createRepositoryReader({ lstat: async () => { throw Object.assign(new Error(), { code: 'EACCES' }); } });
+  const denied = createRepositoryReader({ lstat: async () => {
+    throw Object.assign(new Error(), { code: 'EACCES' });
+  } });
   assert.deepEqual(await denied('/synthetic', 'AGENTS.md'), { state: 'denied' });
   const special = createRepositoryReader({ lstat: async () => ({ isSymbolicLink: () => false, isFile: () => false }), open: () => assert.fail('do not open FIFO/device') });
   assert.deepEqual(await special('/synthetic', 'AGENTS.md'), { state: 'unsupported' });
-  for (const name of ['../AGENTS.md', '/AGENTS.md', 'a\\AGENTS.md', 'a//AGENTS.md']) assert.deepEqual(await denied('/synthetic', name), { state: 'unsupported' });
+  for (const name of ['../AGENTS.md', '/AGENTS.md', 'a\\AGENTS.md', 'a//AGENTS.md']) {
+    assert.deepEqual(await denied('/synthetic', name), { state: 'unsupported' });
+  }
   const root = await repository(t);
   const reader = createRepositoryReader();
   assert.deepEqual(await reader(root, 'AGENTS.md'), { state: 'absent' });
@@ -111,10 +126,21 @@ test('owner interruption kills its detached command group', async (t) => {
     const source = `import {runReadCommand} from ${JSON.stringify(new URL('../src/process.mjs', import.meta.url).href)}; await runReadCommand(process.execPath, ['-e', ${JSON.stringify(helper)}]);`;
     const owner = spawn(process.execPath, ['--input-type=module', '-e', source], { stdio: 'ignore' });
     let pid;
-    t.after(() => { owner.kill('SIGKILL'); if (pid) { try { process.kill(-pid, 'SIGKILL'); } catch { /* Exited. */ } } });
+    t.after(() => {
+      owner.kill('SIGKILL');
+      if (pid) {
+        try {
+          process.kill(-pid, 'SIGKILL');
+        } catch { /* Exited. */ }
+      }
+    });
     const deadline = Date.now() + 2000;
     while (!pid && Date.now() < deadline) {
-      try { pid = Number(await readFile(marker, 'utf8')); } catch { await delay(20); }
+      try {
+        pid = Number(await readFile(marker, 'utf8'));
+      } catch {
+        await delay(20);
+      }
     }
     assert(pid > 0, 'helper started');
     const closed = once(owner, 'close');
@@ -122,7 +148,13 @@ test('owner interruption kills its detached command group', async (t) => {
     await closed;
     let alive = true;
     for (let attempt = 0; attempt < 50 && alive; attempt++) {
-      try { process.kill(pid, 0); await delay(20); } catch (error) { assert.equal(error.code, 'ESRCH'); alive = false; }
+      try {
+        process.kill(pid, 0);
+        await delay(20);
+      } catch (error) {
+        assert.equal(error.code, 'ESRCH');
+        alive = false;
+      }
     }
     assert.equal(alive, false, `${signal} must not orphan the helper`);
   }

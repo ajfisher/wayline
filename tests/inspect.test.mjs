@@ -28,7 +28,9 @@ test('known repository: identity, base/head, controls, intent pointers and no au
   assert.equal(report.repository.githubRepository, 'example/synthetic');
   assert.equal(report.repository.dirty, false);
   assert.equal(report.configuration.state, 'present');
-  for (const role of ['guidance', 'workflow', 'policy', 'qa', 'intent', 'quality-tooling']) assert(report.inventory.some((entry) => entry.roles.includes(role)));
+  for (const role of ['guidance', 'workflow', 'policy', 'qa', 'intent', 'quality-tooling']) {
+    assert(report.inventory.some((entry) => entry.roles.includes(role)));
+  }
   assert(report.inventory.every((entry) => entry.preserve));
   assert.deepEqual(report.inventory.find((entry) => entry.path === 'package.json').scriptNames, ['qa', 'test']);
   assert(report.intentPointers.some((pointer) => pointer.target === 'docs/intent.md'));

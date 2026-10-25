@@ -12,6 +12,7 @@ Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous soft
 
 ## Engineering approach
 
+- Install development tools with `npm ci --ignore-scripts`; use `make lint` while editing and `make check` before pushing. Review automatic fixes from `make lint-fix`. Keep validation serial and retain the test wrapper's resource controls. `make hooks` is opt-in local backpressure; do not overwrite existing hooks or treat a local pass as merge authority.
 - Make goal- or behavioural-claim-sized changes, and keep the exact relevant evidence.
 - Existing deterministic quality checks retain authority; probabilistic output is advisory and cannot waive controls.
 - All autonomous loops must have explicit stop/authority and cost limits.
