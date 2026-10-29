@@ -1,5 +1,39 @@
 import { runReadCommand } from './process.mjs';
 
+export async function inspectConfigurationOwnership(root, { head, run = runReadCommand } = {}) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  env.GIT_OPTIONAL_LOCKS = '0';
+  const git = (args) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { cwd: root, env });
+  const index = await git(['ls-files', '--stage', '-z']);
+  const tree = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head ?? '')
+    ? await git(['ls-tree', '-rz', '--full-tree', head])
+    : { ok: false, stdout: '' };
+  const records = (result, indexed) => {
+    if (!result.ok) {
+      return { state: 'unavailable', entries: [] };
+    }
+    const entries = [];
+    for (const record of result.stdout.split('\0').filter(Boolean)) {
+      const match = indexed
+        ? /^(\d{6}) ([a-f0-9]+) ([0-3])\t([\s\S]+)$/.exec(record)
+        : /^(\d{6}) (?:blob|tree|commit) ([a-f0-9]+)\t([\s\S]+)$/.exec(record);
+      if (!match) {
+        return { state: 'unavailable', entries: [] };
+      }
+      const path = indexed ? match[4] : match[3];
+      if (path.split('/')[0].toLowerCase() === '.wayline') {
+        entries.push({ mode: match[1], oid: match[2], stage: indexed ? Number(match[3]) : 0, path });
+      }
+    }
+    const ambiguous = entries.some((entry) => {
+      const [parent, file] = entry.path.split('/');
+      return entry.stage !== 0 || parent !== '.wayline' || (file?.toLowerCase() === 'config.json' && file !== 'config.json');
+    });
+    return { state: ambiguous ? 'ambiguous' : 'available', entries: entries.sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : JSON.stringify(a) > JSON.stringify(b) ? 1 : 0) };
+  };
+  return { head: records(tree, false), index: records(index, true) };
+}
+
 export function githubIdentity(remote) {
   let owner;
   let name;
