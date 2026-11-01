@@ -5,9 +5,9 @@ import { readFile, readlink, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runCommand } from '../src/commands.mjs';
 import { captureRepositoryState } from '../src/capture.mjs';
-import { fixtureGit, fixtureOwnership, repository, preservationSnapshot } from './helpers.mjs';
+import { fixtureGit, fixtureOwnership, fixtureIgnore, repository, write, preservationSnapshot } from './helpers.mjs';
 
-const adapters = { capture: (root, options) => captureRepositoryState(root, { ...options, git: fixtureGit, ownership: fixtureOwnership }) };
+const adapters = { capture: (root, options) => captureRepositoryState(root, { ...options, git: fixtureGit, ownership: fixtureOwnership, ignore: fixtureIgnore }) };
 
 test('invalid/write commands and help are handled before any capture or network access', async () => {
   const forbidden = { capture: () => assert.fail('must parse before collecting') };
@@ -94,4 +94,24 @@ test('checked-in executable emits parseable JSON and escapes terminal-controlled
   const human = (await runCommand(['plan', root, '--offline'], adapters)).stdout;
   assert(!/[\p{Cc}\p{Cf}]/u.test(human.replaceAll('\n', '')));
   assert(human.includes('\\u{1b}'));
+});
+
+test('ignored destinations block init/plan and remain diagnostic-only in doctor, with matching human/JSON reasons', async (t) => {
+  const root = await repository(t);
+  await write(root, '.git/info/exclude', '.wayline/\n');
+  const before = await preservationSnapshot(root);
+  for (const command of ['init', 'plan', 'doctor']) {
+    const json = await runCommand([command, root, '--offline', '--json'], adapters);
+    const human = await runCommand([command, root, '--offline'], adapters);
+    assert.equal(json.exitCode, 1);
+    assert.equal(human.exitCode, 1);
+    const report = JSON.parse(json.stdout);
+    const assessment = report.proposal ?? report.assessment;
+    assert.equal(assessment.status, 'blocked');
+    assert.deepEqual(assessment.prerequisites, ['CONFIG_IGNORED']);
+    assert(human.stdout.includes('CONFIG_IGNORED'));
+    assert(human.stdout.includes(assessment.diagnostics[0].message));
+    assert.deepEqual(assessment.operations, command === 'doctor' ? undefined : []);
+  }
+  assert.deepEqual(await preservationSnapshot(root), before);
 });
