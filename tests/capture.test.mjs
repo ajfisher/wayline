@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, rm, symlink, readFile } from 'node:fs/promises';
+import { mkdir, rm, symlink, readFile, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import { captureRepositoryState } from '../src/capture.mjs';
 import { inspectRepository } from '../src/inspect.mjs';
@@ -170,6 +170,18 @@ test('ignore changes during capture are unstable even while manifest and dirty b
   assert.equal(calls, 2);
 });
 
+test('unreadable ignore source cannot establish not-ignored', { skip: process.getuid?.() === 0 }, async (t) => {
+  const root = await repository(t, { '.gitignore': '.wayline/\n' });
+  const file = join(root, '.gitignore');
+  await chmod(file, 0);
+  try {
+    const { state } = await captureRepositoryState(root, captureOptions);
+    assert(['denied', 'unavailable'].includes(state.ignore.state));
+  } finally {
+    await chmod(file, 0o644);
+  }
+});
+
 test('ignore probe accepts only normal quiet exit 0/1 and keeps failures unknown', async () => {
   for (const result of [
     { ok: true, exitCode: 0, stdout: '', state: 'available' },
@@ -182,6 +194,7 @@ test('ignore probe accepts only normal quiet exit 0/1 and keeps failures unknown
       assert.equal(command, 'git');
       assert.deepEqual(args.slice(3), ['check-ignore', '-q', '--no-index', '--', '.wayline/config.json']);
       assert.deepEqual(options.acceptedExitCodes, [0, 1]);
+      assert.equal(options.rejectStderr, true);
       assert.equal(options.env.GIT_OPTIONAL_LOCKS, '0');
       return result;
     } });

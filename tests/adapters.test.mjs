@@ -115,6 +115,11 @@ test('accepted nonzero exit codes still require normal completion and verified c
   const killed = await runReadCommand(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { acceptedExitCodes: [0, 1], timeoutMs: 100 });
   assert.equal(killed.ok, false);
   assert.equal(killed.cleanup, 'verified');
+  const warning = await runReadCommand(process.execPath, ['-e', 'console.error("warning: ignore source unreadable"); process.exit(1)'],
+    { acceptedExitCodes: [0, 1], rejectStderr: true });
+  assert.equal(warning.ok, false);
+  assert.equal(warning.cleanup, 'verified');
+  assert(!JSON.stringify(warning).includes('ignore source unreadable'));
 });
 
 test('deadline terminates a TERM-ignoring command and verifies its group has exited', async () => {

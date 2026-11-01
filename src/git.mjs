@@ -50,7 +50,7 @@ export async function inspectConfigurationIgnore(root, { run = runReadCommand } 
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
   env.GIT_OPTIONAL_LOCKS = '0';
   const result = await run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false',
-    'check-ignore', '-q', '--no-index', '--', '.wayline/config.json'], { cwd: root, env, acceptedExitCodes: [0, 1] });
+    'check-ignore', '-q', '--no-index', '--', '.wayline/config.json'], { cwd: root, env, acceptedExitCodes: [0, 1], rejectStderr: true });
   // Quiet check-ignore returns 1 for an effective negation as well as no match.
   // Only a normally completed, cleaned-up probe may establish either outcome.
   return { state: result.ok && !result.stdout && [0, 1].includes(result.exitCode)
