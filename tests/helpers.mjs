@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { inspectGit, inspectConfigurationOwnership } from '../src/git.mjs';
+import { inspectGit, inspectConfigurationOwnership, inspectConfigurationIgnore } from '../src/git.mjs';
 import { runReadCommand } from '../src/process.mjs';
 
 // Synthetic repositories must not inherit runner LFS/other global filters. Local test
@@ -13,6 +13,9 @@ export const fixtureGit = (directory, options) => inspectGit(directory, { ...opt
   run: (command, args, commandOptions) => runReadCommand(command, args, { ...commandOptions, env: fixtureEnv(commandOptions.env) }),
 });
 export const fixtureOwnership = (directory, options) => inspectConfigurationOwnership(directory, { ...options,
+  run: (command, args, commandOptions) => runReadCommand(command, args, { ...commandOptions, env: fixtureEnv(commandOptions.env) }),
+});
+export const fixtureIgnore = (directory, options) => inspectConfigurationIgnore(directory, { ...options,
   run: (command, args, commandOptions) => runReadCommand(command, args, { ...commandOptions, env: fixtureEnv(commandOptions.env) }),
 });
 

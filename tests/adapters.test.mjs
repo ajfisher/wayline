@@ -107,6 +107,16 @@ test('missing executable failure is bounded and does not expose raw error text',
   assert.equal(result.state, 'unavailable');
 });
 
+test('accepted nonzero exit codes still require normal completion and verified cleanup', async () => {
+  const normal = await runReadCommand(process.execPath, ['-e', 'process.exit(1)'], { acceptedExitCodes: [0, 1] });
+  assert.equal(normal.ok, true);
+  assert.equal(normal.exitCode, 1);
+  assert.equal(normal.cleanup, 'verified');
+  const killed = await runReadCommand(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { acceptedExitCodes: [0, 1], timeoutMs: 100 });
+  assert.equal(killed.ok, false);
+  assert.equal(killed.cleanup, 'verified');
+});
+
 test('deadline terminates a TERM-ignoring command and verifies its group has exited', async () => {
   const result = await runReadCommand(process.execPath,
     ['-e', 'process.on("SIGTERM", () => {}); console.log(process.pid); setInterval(() => {}, 1000);'], { timeoutMs: 300 });

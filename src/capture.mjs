@@ -1,10 +1,10 @@
 import { performance } from 'node:perf_hooks';
-import { inspectGit, inspectConfigurationOwnership } from './git.mjs';
+import { inspectGit, inspectConfigurationOwnership, inspectConfigurationIgnore } from './git.mjs';
 import { inspectDestination } from './destination.mjs';
 import { createGitHubAdapter } from './github.mjs';
 import { createRepositoryReader, knownPaths, pointersIn, rolesFor, workflowPaths } from './files.mjs';
 
-function facts(collection, ownership, destination) {
+function facts(collection, ownership, destination, ignore) {
   const { report, snapshot, workflowState, configurationText } = collection;
   return {
     version: 1,
@@ -15,12 +15,14 @@ function facts(collection, ownership, destination) {
     configuration: { ...report.inspection.configuration, text: configurationText },
     ownership,
     destination,
+    ignore,
   };
 }
 
 export async function captureRepositoryState(directory, {
   ownership = inspectConfigurationOwnership,
   destination = inspectDestination,
+  ignore = inspectConfigurationIgnore,
   ...options
 } = {}) {
   const started = performance.now();
@@ -29,13 +31,15 @@ export async function captureRepositoryState(directory, {
   const unavailable = { state: 'unavailable', entries: [] };
   const firstOwnership = root ? await ownership(root, { head: first.snapshot.head }) : { head: unavailable, index: unavailable };
   const firstDestination = root ? await destination(root) : null;
-  const state = facts(first, firstOwnership, firstDestination);
+  const firstIgnore = root ? await ignore(root) : { state: 'unavailable' };
+  const state = facts(first, firstOwnership, firstDestination, firstIgnore);
   let stable = false;
   if (root) {
     const second = await collectRepository(root, { ...options, github: createGitHubAdapter({ offline: true }) });
     const nextOwnership = await ownership(root, { head: second.snapshot.head });
     const nextDestination = await destination(root);
-    stable = JSON.stringify(state) === JSON.stringify(facts(second, nextOwnership, nextDestination));
+    const nextIgnore = await ignore(root);
+    stable = JSON.stringify(state) === JSON.stringify(facts(second, nextOwnership, nextDestination, nextIgnore));
   }
   return {
     report: { ...first.report, metadata: { ...first.report.metadata, observedAt: new Date().toISOString(),
@@ -95,6 +99,7 @@ export async function collectRepository(directory, {
     if (!['available', 'absent'].includes(workflows.state)) {
       diagnostic('WORKFLOW_DISCOVERY_INCOMPLETE', workflows.state, 'Workflow directory could not be safely listed.', '.github/workflows', 'error');
     }
+    const discovered = new Set(snapshot.files);
     const paths = [...new Set([...snapshot.files, ...knownPaths, ...workflows.paths])].sort();
     for (const file of paths) {
       const roles = rolesFor(file);
@@ -102,10 +107,10 @@ export async function collectRepository(directory, {
         continue;
       }
       const result = await readFile(snapshot.root, file);
-      if (result.state === 'absent' && !snapshot.files.includes(file) && file !== '.wayline/config.json') {
+      if (result.state === 'absent' && !discovered.has(file) && file !== '.wayline/config.json') {
         continue;
       }
-      const entry = { path: file, roles, state: result.state, preserve: result.state !== 'absent' || snapshot.files.includes(file), sha256: result.sha256 ?? null };
+      const entry = { path: file, roles, state: result.state, preserve: result.state !== 'absent' || discovered.has(file), sha256: result.sha256 ?? null };
       inspection.inventory.push(entry);
       if (result.state !== 'present') {
         diagnostic('FILE_NOT_INSPECTED', result.state, 'Control/configuration content was not inspected.', file,
