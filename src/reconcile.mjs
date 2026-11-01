@@ -62,6 +62,7 @@ export function reconcileRepository(state) {
       sha256: state.configuration.text === null ? null : createHash('sha256').update(state.configuration.text).digest('hex') },
     ownership: state.ownership,
     destination: state.destination,
+    ignore: state.ignore ?? { state: 'unknown' },
     stable: state.stable,
   });
   const inputFingerprint = `sha256:${createHash('sha256').update(JSON.stringify(canonical({
@@ -101,6 +102,10 @@ export function reconcileRepository(state) {
     'CONFIG_DIGEST_MISMATCH', 'Captured configuration bytes and fingerprint disagree.', configurationContract.path);
   check(absent === (destination?.file.state === 'absent'), 'CONFIG_STATE_CONFLICT', 'Configuration and destination observations disagree.', configurationContract.path);
   if (absent) {
+    check(snapshot.ignore.state === 'not-ignored', snapshot.ignore.state === 'ignored' ? 'CONFIG_IGNORED' : 'CONFIG_IGNORE_UNKNOWN',
+      snapshot.ignore.state === 'ignored'
+        ? 'Git ignores the configuration destination; review effective ignore rules before proposing an addition.'
+        : 'Effective ignore status of the configuration destination could not be established.', configurationContract.path);
     check(!owned.some((entry) => entry.path === configurationContract.path || entry.path.startsWith(`${configurationContract.path}/`)),
       'CONFIG_TRACKED_DELETION', 'An owned configuration path is missing; do not restore it as a first-time addition.', configurationContract.path);
   } else {
@@ -126,7 +131,7 @@ export function reconcileRepository(state) {
         reason: 'Add the inert Wayline version marker without changing existing controls.',
         inputFingerprint,
         inputSnapshot: snapshot.repository,
-        preconditions: { destination: snapshot.destination, ownership: snapshot.ownership, files: snapshot.files, discovery: snapshot.discovery, manifestSha256: snapshot.manifestSha256 },
+        preconditions: { destination: snapshot.destination, ownership: snapshot.ownership, ignore: snapshot.ignore, files: snapshot.files, discovery: snapshot.discovery, manifestSha256: snapshot.manifestSha256 },
         preservationConstraints, prerequisites: [],
       }];
   return { version: 1, contractVersion: configurationContract.version, plannerVersion,

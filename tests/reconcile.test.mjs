@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { captureRepositoryState } from '../src/capture.mjs';
 import { reconcileRepository } from '../src/reconcile.mjs';
 import { createRepositoryReader } from '../src/files.mjs';
-import { accessible, fixtureGit, fixtureOwnership, repository, write, git, preservationSnapshot } from './helpers.mjs';
+import { accessible, fixtureGit, fixtureOwnership, fixtureIgnore, repository, write, git, preservationSnapshot } from './helpers.mjs';
 
-const options = { base: 'main', git: fixtureGit, ownership: fixtureOwnership, github: accessible };
+const options = { base: 'main', git: fixtureGit, ownership: fixtureOwnership, ignore: fixtureIgnore, github: accessible };
 const capture = async (root, overrides) => (await captureRepositoryState(root, { ...options, ...overrides })).state;
 function freeze(value) {
   if (value && typeof value === 'object') {
@@ -38,6 +38,7 @@ test('safe bootstrap emits only the exact inert addition and descriptive precond
   assert.equal(operation.preconditions.destination.parent.state, 'absent');
   assert.equal(operation.preconditions.destination.file.state, 'absent');
   assert.deepEqual(operation.preconditions.ownership.head.entries, []);
+  assert.deepEqual(operation.preconditions.ignore, { state: 'not-ignored' });
   assert(operation.preconditions.files.some((file) => file.path === '.github/workflows/custom.yml' && file.sha256));
   assert(operation.preservationConstraints.some((item) => item.includes('Preview only')));
   assert.deepEqual(operation.prerequisites, []);
@@ -146,4 +147,61 @@ test('fingerprints bind dirty control contents, manifest, HEAD and destination, 
   const denied = await capture(root, { github: { inspectAccess: async () => ({ state: 'denied', scope: 'repository-metadata', status: 403 }) } });
   assert.equal(reconcileRepository(denied).inputFingerprint, fifth.inputFingerprint);
   assert.equal(reconcileRepository({ ...denied, stable: false }).status, 'blocked');
+});
+
+for (const [pattern, status] of [['.wayline/\n', 'blocked'], ['.wayline/config.json\n', 'blocked'], ['.wayline/*\n!.wayline/config.json\n', 'proposed']]) {
+  test(`effective ignore rules ${JSON.stringify(pattern)} produce ${status} without writes`, async (t) => {
+    const root = await repository(t, { '.gitignore': pattern });
+    const before = await preservationSnapshot(root);
+    const state = freeze(await capture(root));
+    const plan = reconcileRepository(state);
+    assert.equal(plan.status, status);
+    if (status === 'blocked') {
+      assert.deepEqual(plan.operations, []);
+      assert.deepEqual(plan.prerequisites, ['CONFIG_IGNORED']);
+    } else {
+      assert.equal(plan.operations[0].content, '{\n  "version": 1\n}\n');
+      assert.deepEqual(plan.operations[0].preconditions.ignore, { state: 'not-ignored' });
+    }
+    assert.deepEqual(reconcileRepository(state), plan);
+    assert.deepEqual(await preservationSnapshot(root), before);
+  });
+}
+
+test('unknown ignore status fails closed and effective ignore facts bind fingerprint/preconditions', async (t) => {
+  const root = await repository(t);
+  const safe = freeze(await capture(root));
+  const original = JSON.stringify(safe);
+  const baseline = reconcileRepository(safe);
+  for (const ignore of [undefined, { state: 'unknown' }, { state: 'unavailable' }, { state: 'denied' }, { state: 'ignored' }]) {
+    const state = { ...safe, ignore };
+    const plan = reconcileRepository(state);
+    assert.equal(plan.status, 'blocked');
+    assert.deepEqual(plan.operations, []);
+    assert(plan.prerequisites.includes(ignore?.state === 'ignored' ? 'CONFIG_IGNORED' : 'CONFIG_IGNORE_UNKNOWN'));
+    assert.notEqual(plan.inputFingerprint, baseline.inputFingerprint);
+  }
+  const failedCapture = await capture(root, { ignore: async () => ({ state: 'unavailable' }) });
+  assert.equal(failedCapture.stable, true);
+  assert.equal(reconcileRepository(failedCapture).status, 'blocked');
+  assert.equal(JSON.stringify(safe), original);
+});
+
+test('ignore changing between passes cannot produce a stable addition', async (t) => {
+  const root = await repository(t);
+  let calls = 0;
+  const state = await capture(root, { ignore: async () => ({ state: ++calls === 1 ? 'not-ignored' : 'ignored' }) });
+  const plan = reconcileRepository(state);
+  assert.equal(state.stable, false);
+  assert.equal(plan.status, 'blocked');
+  assert.deepEqual(plan.operations, []);
+  assert(plan.prerequisites.includes('SNAPSHOT_UNSTABLE'));
+});
+
+test('existing recognised configuration remains a preserved no-op even if ignored', async (t) => {
+  const root = await repository(t, { '.wayline/config.json': '{"version":1}' });
+  await write(root, '.gitignore', '.wayline/\n');
+  const plan = reconcileRepository(await capture(root));
+  assert.equal(plan.status, 'noop');
+  assert.deepEqual(plan.operations, []);
 });
