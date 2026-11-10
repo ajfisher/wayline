@@ -2,7 +2,21 @@
 
 Wayline is an experimental, locally installed development control tool for **intent-driven, evidence-backed autonomous software delivery**.
 
-The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. The M0 research is retained; **M1a provides a read-only development inspector**. The init/doctor/plan previews and evidence observations are not implemented yet.
+The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. **M1b adds deterministic init/doctor/plan previews** to the M1a inspector. Evidence observations remain a later stage.
+
+## Deterministic previews
+
+Requires Node 24+ and Git; no runtime dependencies or model calls. Run directly from this checkout:
+
+```sh
+node bin/wayline.mjs init /path/to/repository --offline --base main
+node bin/wayline.mjs plan /path/to/repository --offline --json
+node bin/wayline.mjs doctor /path/to/repository --offline
+```
+
+`npm run --silent wayline -- plan /path/to/repository --offline --json` is equivalent. The package declares the `wayline` executable for explicit local installation; nothing installs globally or writes target files automatically. Omit `--offline` for the existing GitHub repository-metadata access probe, which cannot grant authority or block an independent local proposal.
+
+`init` and `plan` share one pure reconciler. The only proposed change is adding `.wayline/config.json` with `{"version":1}`, formatted with two spaces and a final LF. Existing configuration is never modified or migrated. `doctor` reports diagnostics without emitting operations. Blocked and no-op results are distinct; exit 0 is not a health/gate pass. See the [M1b contract and limits](docs/implementation/m1b.md).
 
 ## Try the M1a inspector
 
@@ -29,6 +43,8 @@ npm run check      # Lint, then run the serial resource-guarded tests
 The flat ESLint configuration uses recommended correctness rules and Stylistic conventions: two-space indentation, single quotes, semicolons and explicit control-flow braces. CI reports lint and tests separately; warnings fail lint. EditorConfig supplies matching whitespace defaults. Development checks apply to Wayline, not repositories it inspects.
 
 `make lint`, `make lint-fix`, `make test` and `make check` provide the same commands; Make targets run serially. Use `make hooks` once per checkout to opt into the tracked pre-commit hook. Installation preserves existing Git hooks or `core.hooksPath` and declines shared linked-worktree configuration; integrate manually in those cases. Nothing installs hooks during `npm ci` or inspector use.
+
+The [opt-in planning performance case](docs/implementation/m1b.md#planning-performance-and-remaining-boundary) measures the full preview path with 30,000 synthetic tracked files. Default checks skip that fixture. Large manifests still fail closed at the existing discovery limits; M1b does not claim general large-repository scalability.
 
 The hook runs lint without fixing or staging files. It rejects unstaged or untracked JavaScript/tooling inputs (even ignored inputs outside `node_modules`), so the checked files match the index; stage, stash or remove those inputs first. It does not run tests: use `make check` before pushing. Hooks provide local feedback; CI checks the committed tree. To disable this setup, run `git config --local --unset core.hooksPath` only if its value is still `.githooks`.
 
@@ -58,4 +74,4 @@ Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in o
 
 ## Status
 
-M1a implements repository discovery and diagnostics only, under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1b–M1d have not started. No daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
+M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1c and M1d have not started. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.

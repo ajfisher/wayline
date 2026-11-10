@@ -39,7 +39,7 @@ function release(pid) {
 
 // Trusted adapters select executables/arguments; no shell and no target scripts.
 // spawn is intentional: execFile does not forward detached to its internal spawn.
-export function runReadCommand(command, args, { cwd, env = process.env, timeoutMs = 5_000 } = {}) {
+export function runReadCommand(command, args, { cwd, env = process.env, timeoutMs = 5_000, acceptedExitCodes = [0], rejectStderr = false } = {}) {
   return new Promise((resolve) => {
     const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     own(child.pid);
@@ -104,7 +104,7 @@ export function runReadCommand(command, args, { cwd, env = process.env, timeoutM
       if (cleanup === 'verified') {
         release(child.pid);
       }
-      const ok = code === 0 && !failed && !survivors && cleanup === 'verified';
+      const ok = acceptedExitCodes.includes(code) && !failed && !survivors && cleanup === 'verified' && (!rejectStderr || !stderr);
       resolve({ ok, stdout: Buffer.concat(stdout).toString('utf8'), exitCode: code, cleanup,
         // Never export stderr: it can contain credentials or private response bodies.
         state: ok ? 'available' : denied || /permission denied/i.test(stderr) ? 'denied' : 'unavailable' });

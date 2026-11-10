@@ -1,5 +1,63 @@
 import { runReadCommand } from './process.mjs';
 
+export async function inspectConfigurationOwnership(root, { head, run = runReadCommand } = {}) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  env.GIT_OPTIONAL_LOCKS = '0';
+  const git = (args) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { cwd: root, env });
+  const index = await git(['ls-files', '--stage', '-z', '--', ':(icase).wayline']);
+  // ls-tree does not support icase pathspecs. Enumerate only root names, then
+  // recurse into exact case-equivalent roots. Never fall back to a full tree.
+  const roots = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(head ?? '')
+    ? await git(['ls-tree', '-z', '--name-only', '--full-tree', head])
+    : { ok: false, stdout: '' };
+  const names = roots.stdout.split('\0').filter(Boolean);
+  const rootsKnown = roots.ok && (!roots.stdout || roots.stdout.endsWith('\0')) && names.every((name) => !name.includes('/'));
+  const aliases = names.filter((name) => name.toLowerCase() === '.wayline').sort();
+  const tree = !rootsKnown
+    ? { ok: false, stdout: '' }
+    : aliases.length ? await git(['ls-tree', '-rz', '--full-tree', head, '--', ...aliases]) : { ok: true, stdout: '' };
+  const records = (result, indexed) => {
+    if (!result.ok || (result.stdout && !result.stdout.endsWith('\0'))) {
+      return { state: 'unavailable', entries: [] };
+    }
+    const entries = [];
+    for (const record of result.stdout.split('\0').filter(Boolean)) {
+      const match = indexed
+        ? /^(\d{6}) ([a-f0-9]+) ([0-3])\t([\s\S]+)$/.exec(record)
+        : /^(\d{6}) (?:blob|tree|commit) ([a-f0-9]+)\t([\s\S]+)$/.exec(record);
+      if (!match) {
+        return { state: 'unavailable', entries: [] };
+      }
+      const path = indexed ? match[4] : match[3];
+      if (path.split('/')[0].toLowerCase() === '.wayline') {
+        entries.push({ mode: match[1], oid: match[2], stage: indexed ? Number(match[3]) : 0, path });
+      }
+    }
+    const ambiguous = entries.some((entry) => {
+      const [parent, file] = entry.path.split('/');
+      return entry.stage !== 0 || parent !== '.wayline' || (file?.toLowerCase() === 'config.json' && file !== 'config.json');
+    });
+    return { state: ambiguous ? 'ambiguous' : 'available', entries: entries.sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : JSON.stringify(a) > JSON.stringify(b) ? 1 : 0) };
+  };
+  const headOwnership = { ...records(tree, false), roots: rootsKnown ? aliases : null };
+  if (headOwnership.state === 'available' && aliases.some((name) => name !== '.wayline')) {
+    headOwnership.state = 'ambiguous';
+  }
+  return { head: headOwnership, index: records(index, true) };
+}
+
+export async function inspectConfigurationIgnore(root, { run = runReadCommand } = {}) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  env.GIT_OPTIONAL_LOCKS = '0';
+  const result = await run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false',
+    'check-ignore', '-q', '--no-index', '--', '.wayline/config.json'], { cwd: root, env, acceptedExitCodes: [0, 1], rejectStderr: true });
+  // Quiet check-ignore returns 1 for an effective negation as well as no match.
+  // Only a normally completed, cleaned-up probe may establish either outcome.
+  return { state: result.ok && !result.stdout && [0, 1].includes(result.exitCode)
+    ? result.exitCode === 0 ? 'ignored' : 'not-ignored'
+    : result.state === 'denied' ? 'denied' : 'unavailable' };
+}
+
 export function githubIdentity(remote) {
   let owner;
   let name;
