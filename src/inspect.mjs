@@ -22,7 +22,7 @@ export function renderReport({ inspection, evidence }) {
       : 'Wayline M1a — read-only repository inspection (not a gate assessment)',
     `Repository: ${repo?.githubRepository ?? 'unknown'} | HEAD: ${repo?.head ?? 'unknown'}`,
     `Branch: ${repo?.branch ?? 'detached/unknown'} | base: ${repo?.base.commit ?? 'unknown'} | dirty: ${repo?.dirty ?? 'unknown'}`,
-    `GitHub metadata access: ${inspection.github.state}; checks/reviews/settings: unknown`,
+    evidence ? `GitHub metadata access (inventory probe): ${inspection.github.state}` : `GitHub metadata access: ${inspection.github.state}; checks/reviews/settings: unknown`,
     ...inspection.inventory.map((entry) => `${entry.state.toUpperCase()} ${entry.path} [${entry.roles.join(', ')}; ${entry.preserve ? 'preserve' : 'not present'}]`),
     'Intent pointers (discovered; targets unverified):',
     ...(inspection.intentPointers.length
@@ -33,7 +33,7 @@ export function renderReport({ inspection, evidence }) {
       ? scriptEntries.map((entry) => `  ${entry.path}: ${entry.scriptNames.join(', ')}`)
       : ['  None discovered; package content may be absent, unreadable or have no scripts.']),
     ...inspection.diagnostics.map((item) => `${item.severity.toUpperCase()} ${item.code} (${item.state})${item.path ? ` ${item.path}` : ''}: ${item.message}`),
-    ...inspection.limitations,
+    ...inspection.limitations.map((line) => evidence ? `Inventory: ${line}` : line),
     ...(evidence ? renderEvidence(evidence) : []),
   ];
   // Repository paths/content are untrusted even in terminal output.
