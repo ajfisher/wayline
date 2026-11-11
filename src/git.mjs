@@ -1,9 +1,19 @@
 import { runReadCommand } from './process.mjs';
 
-export async function inspectConfigurationOwnership(root, { head, run = runReadCommand } = {}) {
+export function localGit(directory, run = runReadCommand) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
   env.GIT_OPTIONAL_LOCKS = '0';
-  const git = (args) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { cwd: root, env });
+  // Missing promisor objects must stay unavailable, including on Git versions
+  // that don't honour GIT_NO_LAZY_FETCH. Never invoke a transport from a read.
+  env.GIT_NO_LAZY_FETCH = '1';
+  env.GIT_ALLOW_PROTOCOL = '';
+  return (args, options) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { ...options, cwd: directory, env });
+}
+
+export const isSha1 = (value) => typeof value === 'string' && value.length === 40 && /^[a-f0-9]{40}$/.test(value);
+
+export async function inspectConfigurationOwnership(root, { head, run } = {}) {
+  const git = localGit(root, run);
   const index = await git(['ls-files', '--stage', '-z', '--', ':(icase).wayline']);
   // ls-tree does not support icase pathspecs. Enumerate only root names, then
   // recurse into exact case-equivalent roots. Never fall back to a full tree.
@@ -46,11 +56,9 @@ export async function inspectConfigurationOwnership(root, { head, run = runReadC
   return { head: headOwnership, index: records(index, true) };
 }
 
-export async function inspectConfigurationIgnore(root, { run = runReadCommand } = {}) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
-  env.GIT_OPTIONAL_LOCKS = '0';
-  const result = await run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false',
-    'check-ignore', '-q', '--no-index', '--', '.wayline/config.json'], { cwd: root, env, acceptedExitCodes: [0, 1], rejectStderr: true });
+export async function inspectConfigurationIgnore(root, { run } = {}) {
+  const result = await localGit(root, run)(['check-ignore', '-q', '--no-index', '--', '.wayline/config.json'],
+    { acceptedExitCodes: [0, 1], rejectStderr: true });
   // Quiet check-ignore returns 1 for an effective negation as well as no match.
   // Only a normally completed, cleaned-up probe may establish either outcome.
   return { state: result.ok && !result.stdout && [0, 1].includes(result.exitCode)
@@ -86,17 +94,14 @@ export function githubIdentity(remote) {
   return `${owner}/${name}`.toLowerCase();
 }
 
-export async function inspectGit(directory, { base, run = runReadCommand } = {}) {
+export async function inspectGit(directory, { base, run } = {}) {
   // Ignore inherited Git context, and disable fsmonitor (which may execute repo-configured code).
-  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
-  env.GIT_OPTIONAL_LOCKS = '0';
-  let cwd = directory;
-  const git = (args) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { cwd, env });
-  const root = await git(['rev-parse', '--show-toplevel']);
+  const root = await localGit(directory, run)(['rev-parse', '--show-toplevel']);
   if (!root.ok) {
     return { state: root.state, root: null };
   }
-  cwd = root.stdout.replace(/\r?\n$/, '');
+  const cwd = root.stdout.replace(/\r?\n$/, '');
+  const git = localGit(cwd, run);
   // Status can execute clean/process filters. M1a deliberately leaves dirty state unknown
   // instead of trying to reproduce arbitrary target transforms safely.
   const filters = await git(['config', '--null', '--name-only', '--get-regexp', '^filter\\..*\\.(clean|process)$']);

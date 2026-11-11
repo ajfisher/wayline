@@ -2,7 +2,7 @@
 
 Wayline is an experimental, locally installed development control tool for **intent-driven, evidence-backed autonomous software delivery**.
 
-The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. **M1b adds deterministic init/doctor/plan previews** to the M1a inspector. Evidence observations remain a later stage.
+The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. The inspector supports deterministic init/doctor/plan previews and opt-in commit-bound source observations.
 
 ## Deterministic previews
 
@@ -18,7 +18,7 @@ node bin/wayline.mjs doctor /path/to/repository --offline
 
 `init` and `plan` share one pure reconciler. The only proposed change is adding `.wayline/config.json` with `{"version":1}`, formatted with two spaces and a final LF. Existing configuration is never modified or migrated. `doctor` reports diagnostics without emitting operations. Blocked and no-op results are distinct; exit 0 is not a health/gate pass. See the [M1b contract and limits](docs/implementation/m1b.md).
 
-## Try the M1a inspector
+## Try the inspector
 
 Requires Node 24+, Git, and optionally an already authenticated `gh` for one GitHub repository-metadata GET. No dependencies to install and no model calls.
 
@@ -29,6 +29,8 @@ npm test
 ```
 
 Use `--offline` to make no network request. The inspector never runs target tests/scripts, installs files, changes GitHub state or publishes a gate. An exit code of zero means a report was produced, not that repository controls passed. See the [M1a report contract, diagnostics and limitations](docs/implementation/m1a.md).
+
+For commit-bound source observations, add `--source path:start[-end]` and optionally `--commit <full-sha>`. The inspector reports Git object identity and range validity without exporting source bytes. See [M1c evidence observations](docs/implementation/m1c.md).
 
 ## Development checks
 
@@ -74,4 +76,4 @@ Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in o
 
 ## Status
 
-M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1c and M1d have not started. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
+M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). The [M1c source and CI slice](https://github.com/ajfisher/wayline/issues/14) begins with source observations. Review evidence and M1d remain separate. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
