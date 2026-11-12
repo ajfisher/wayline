@@ -1,6 +1,6 @@
 # Wayline agent operating instructions
 
-Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous software delivery. Start at [docs/intent.md](docs/intent.md). The current task is the M1c source and CI evidence slice under [issue #14](https://github.com/ajfisher/wayline/issues/14), following merged M0, M1a and M1b.
+Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous software delivery. Start at [docs/intent.md](docs/intent.md). [Issue #19](https://github.com/ajfisher/wayline/issues/19) adds review evidence and reporting to the merged M1c source and CI slice.
 
 ## Source and trust
 
@@ -26,7 +26,7 @@ Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous soft
 
 M0 completed protocol discovery and evaluation planning. Its [brief](docs/m0-codex-brief.md) and research remain historical design context, not an implementation backlog. The accepted [M1 profile](docs/protocol/m1-profile.md) and explicit task scope govern implementation.
 
-M1a inspection and M1b deterministic previews are complete. M1c currently adds opt-in, read-only observations for commit-bound source and GitHub CI checks. Existing previews and controls remain protected. Review evidence, M1d Market Radar demonstration and apply are separate work. No target writes, GitHub permission changes, enforcement, model calls or merge authority are implied. Stop when an architecture or authority decision requires a person.
+M1a inspection and M1b deterministic previews are complete. M1c evidence is opt-in and read-only; it covers source, GitHub CI and review observations. Existing previews and controls remain protected. The consequential-change experiment (#18), M1d Market Radar demonstration and apply are separate work. No target writes, GitHub permission changes, enforcement, model calls or merge authority are implied. Stop when an architecture or authority decision requires a person.
 
 ## Change control
 

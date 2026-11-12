@@ -2,6 +2,8 @@ import { isSha1 } from './git.mjs';
 import { maxSourceReferences, readSourceHead, readSourceReferences } from './source-evidence.mjs';
 import { collectChecks, readPullRequestTarget, unavailableChecks } from './ci-evidence.mjs';
 import { createGitHubAdapter } from './github.mjs';
+import { collectReviews, finaliseReviews, unavailableReviews } from './review-evidence.mjs';
+import { groupReviewPaths, readReviewFootprint } from './review-footprint.mjs';
 
 function subjectFreshness(observation, target) {
   if (observation.binding !== 'matched' || observation.resolution !== 'resolved' || !['stable', 'changed'].includes(target.state)) {
@@ -50,9 +52,11 @@ export async function observeEvidence(repository, request, { readSources = readS
   const initial = pr ? await readPullRequestTarget(github, remote, pr) : localTarget(repository?.head);
   const commit = request.commit ?? initial.snapshot?.head;
   const subject = { repository: remote, commit: isSha1(commit) ? commit : null };
-  const [sources, checks] = await Promise.all([
+  const [sources, checks, reviews, footprint] = await Promise.all([
     readSources(root, subject, locators),
     pr && initial.snapshot && subject.commit ? collectChecks(github, subject, initial.snapshot) : null,
+    request.reviews && initial.snapshot && pr ? collectReviews(github, subject, initial.snapshot) : null,
+    request.reviews && pr ? readReviewFootprint(root, subject, initial.snapshot) : null,
   ]);
   let rechecked = initial;
   if (!pr) {
@@ -66,6 +70,10 @@ export async function observeEvidence(repository, request, { readSources = readS
     report.checks = checks
       ? { ...checks, observations: checks.observations.map((item) => ({ ...item, freshness: checkFreshness(item, target, checks) })) }
       : unavailableChecks(initial.snapshot ? 'unavailable' : initial.state, 'CHECK_SUBJECT_UNAVAILABLE', initial.status);
+  }
+  if (request.reviews && pr) {
+    const result = finaliseReviews(reviews ?? unavailableReviews(initial.state, initial.diagnostic, initial.status), subject, target);
+    report.reviews = { ...result, footprint: groupReviewPaths(footprint, report.sources, result.threads, report.checks.observations) };
   }
   return report;
 }
