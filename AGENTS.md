@@ -1,6 +1,6 @@
 # Wayline agent operating instructions
 
-Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous software delivery. Start at [docs/intent.md](docs/intent.md). The current implementation task is M1b deterministic previews under [issue #4](https://github.com/ajfisher/wayline/issues/4), following merged M0 and M1a.
+Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous software delivery. Start at [docs/intent.md](docs/intent.md). The current task is the M1c source and CI evidence slice under [issue #14](https://github.com/ajfisher/wayline/issues/14), following merged M0, M1a and M1b.
 
 ## Source and trust
 
@@ -26,7 +26,7 @@ Wayline is a protocol and CLI for intent-driven, evidence-backed autonomous soft
 
 M0 completed protocol discovery and evaluation planning. Its [brief](docs/m0-codex-brief.md) and research remain historical design context, not an implementation backlog. The accepted [M1 profile](docs/protocol/m1-profile.md) and explicit task scope govern implementation.
 
-M1a inspection is complete. M1b adds deterministic init/doctor/plan previews using the same capture model; only the inert version marker may be proposed at a safe, unowned destination. Existing controls/configuration remain protected. Other repositories remain read-only. Do not start M1c evidence observations, M1d Market Radar demonstration or apply without a new instruction. No GitHub permission changes, enforcement, paid provider calls or merge authority are implied. Stop when an architecture or authority decision requires a person.
+M1a inspection and M1b deterministic previews are complete. M1c currently adds opt-in, read-only observations for commit-bound source and GitHub CI checks. Existing previews and controls remain protected. Review evidence, M1d Market Radar demonstration and apply are separate work. No target writes, GitHub permission changes, enforcement, model calls or merge authority are implied. Stop when an architecture or authority decision requires a person.
 
 ## Change control
 
