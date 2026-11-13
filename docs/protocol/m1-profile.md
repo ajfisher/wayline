@@ -1,6 +1,6 @@
 # M1 implementation profile
 
-Status: **M1 subset accepted in [issue #4](https://github.com/ajfisher/wayline/issues/4), 22 October 2026**. This profile narrows the [v0 research proposal](v0-proposal.md); the full record model and fixture corpus are not M1 dependencies. M1a and M1b are complete. The current [M1c source and CI slice](https://github.com/ajfisher/wayline/issues/14) precedes review evidence and the separate M1d demonstration. M1 succeeds when Market Radar can be inspected usefully without replacing its controls or building a delivery engine.
+Status: **M1 subset accepted in [issue #4](https://github.com/ajfisher/wayline/issues/4), 22 October 2026**. This profile narrows the [v0 research proposal](v0-proposal.md); the full record model and fixture corpus are not M1 dependencies. M1a and M1b are complete. M1c covers [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The consequential-change experiment (#18) and M1d demonstration are separate. M1 succeeds when Market Radar can be inspected usefully without replacing its controls or building a delivery engine.
 
 ## Required for M1
 

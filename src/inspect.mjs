@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { collectRepository } from './capture.mjs';
 import { observeEvidence, renderEvidence } from './evidence.mjs';
+import { renderReviewBriefing } from './review-briefing.mjs';
 
 export async function inspectRepository(directory, options) {
   const started = performance.now();
@@ -20,6 +21,7 @@ export function renderReport({ inspection, evidence }) {
     evidence
       ? 'Wayline — read-only repository and evidence inspection (not a gate assessment)'
       : 'Wayline M1a — read-only repository inspection (not a gate assessment)',
+    ...(evidence?.reviews ? renderReviewBriefing(evidence) : []),
     `Repository: ${repo?.githubRepository ?? 'unknown'} | HEAD: ${repo?.head ?? 'unknown'}`,
     `Branch: ${repo?.branch ?? 'detached/unknown'} | base: ${repo?.base.commit ?? 'unknown'} | dirty: ${repo?.dirty ?? 'unknown'}`,
     evidence ? `GitHub metadata access (inventory probe): ${inspection.github.state}` : `GitHub metadata access: ${inspection.github.state}; checks/reviews/settings: unknown`,

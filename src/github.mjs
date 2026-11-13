@@ -1,5 +1,6 @@
 import { runReadCommand } from './process.mjs';
 import { isSha1 } from './git.mjs';
+import { readReviewConnection } from './github-review.mjs';
 
 export const isGitHubId = (value) => Number.isSafeInteger(value) && value > 0;
 const validRepository = (value) => typeof value === 'string' && value === value.trim()
@@ -8,11 +9,11 @@ const validRepository = (value) => typeof value === 'string' && value === value.
 export function createGitHubAdapter({ run = runReadCommand, offline = false } = {}) {
   const env = { ...process.env, GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1',
     GH_NO_EXTENSION_UPDATE_NOTIFIER: '1', GH_TELEMETRY: 'false' };
-  async function get(path) {
-    if (offline || !path) {
+  async function request(args) {
+    if (offline || !args) {
       return { state: offline ? 'not-requested' : 'unsupported', status: null };
     }
-    const result = await run('gh', ['api', '--hostname', 'github.com', '--method', 'GET', '--include', path], { env });
+    const result = await run('gh', ['api', '--hostname', 'github.com', ...args], { env });
     const status = Number(/^HTTP\/[\d.]+[ \t]+(\d{3})\b/.exec(result.stdout)?.[1]) || null;
     const separator = /\r?\n\r?\n/.exec(result.stdout);
     if (result.ok && status === 200 && separator) {
@@ -26,6 +27,7 @@ export function createGitHubAdapter({ run = runReadCommand, offline = false } = 
     // A 404 may hide a private repository; it does not establish absence.
     return { state: denied ? 'denied' : 'unavailable', status };
   }
+  const get = (path) => request(path ? ['--method', 'GET', '--include', path] : null);
 
   async function list(path, key, { perPage = 30, maxPages = 3 } = {}) {
     const rows = [];
@@ -37,11 +39,11 @@ export function createGitHubAdapter({ run = runReadCommand, offline = false } = 
       if (result.state !== 'available') {
         return { state: rows.length ? 'incomplete' : result.state, reason: result.state, status: result.status, rows };
       }
-      const count = result.body?.total_count;
-      const items = result.body?.[key];
+      const count = key ? result.body?.total_count : null;
+      const items = key ? result.body?.[key] : result.body;
       total ??= count;
-      if (!Number.isSafeInteger(count) || count < 0 || total !== count || !Array.isArray(items)
-        || items.length > perPage || rows.length + items.length > total || (result.next && !items.length)) {
+      if (!Array.isArray(items) || items.length > perPage || (result.next && !items.length)
+        || (key && (!Number.isSafeInteger(count) || count < 0 || total !== count || rows.length + items.length > total))) {
         return { state: 'incomplete', reason: 'page-invalid', status: result.status, rows };
       }
       for (const item of items) {
@@ -52,7 +54,8 @@ export function createGitHubAdapter({ run = runReadCommand, offline = false } = 
       }
       rows.push(...items);
       if (!result.next) {
-        return { state: rows.length === total ? 'complete' : 'incomplete', reason: rows.length === total ? null : 'page-missing', status: result.status, rows };
+        const complete = !key || rows.length === total;
+        return { state: complete ? 'complete' : 'incomplete', reason: complete ? null : 'page-missing', status: result.status, rows };
       }
       if (rows.length === total) {
         return { state: 'incomplete', reason: 'page-invalid', status: result.status, rows };
@@ -86,6 +89,15 @@ export function createGitHubAdapter({ run = runReadCommand, offline = false } = 
       return list(validRepository(repository) && isGitHubId(runId)
         ? `repos/${repository}/actions/runs/${runId}/jobs?filter=all`
         : null, 'jobs');
+    },
+    reviewComments(repository, number) {
+      return list(validRepository(repository) && isGitHubId(number) ? `repos/${repository}/issues/${number}/comments` : null, null);
+    },
+    formalReviews(repository, pr) {
+      return readReviewConnection(request, validRepository(repository) && isGitHubId(pr?.number) ? repository : null, pr, 'reviews');
+    },
+    reviewThreads(repository, pr) {
+      return readReviewConnection(request, validRepository(repository) && isGitHubId(pr?.number) ? repository : null, pr, 'reviewThreads');
     },
   };
 }

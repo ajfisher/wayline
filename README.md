@@ -32,6 +32,8 @@ Use `--offline` to make no network request. The inspector never runs target test
 
 Add `--source path:start[-end]` for committed ranges, `--pr NUMBER` for GitHub CI checks on a PR head, and optionally `--commit <full-sha>` to pin the subject. The human report and `--json` distinguish what resolved, what ran, and what is current. See the [real Wayline PR example](docs/implementation/m1c.md#real-wayline-example).
 
+Add `--reviews` with `--pr` to see review provenance, open threads and changed areas alongside source and CI. `--html` emits a self-contained report to stdout, for example `node scripts/inspect.mjs . --pr 5 --reviews --html > /tmp/wayline-review.html`. See [review observations and examples](docs/implementation/m1c-reviews.md).
+
 ## Development checks
 
 Install the pinned development tools with `npm ci --ignore-scripts`. The inspector itself still has no runtime dependencies.
@@ -76,4 +78,4 @@ Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in o
 
 ## Status
 
-M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). The [M1c source and CI slice](https://github.com/ajfisher/wayline/issues/14) adds read-only evidence observations. Review evidence and M1d remain separate. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
+M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1c adds read-only [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The consequential-change experiment and M1d remain separate. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
