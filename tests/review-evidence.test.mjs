@@ -353,8 +353,9 @@ test('combined reports group exact paths, preserve historical threads and safely
   const start = git(root, 'rev-parse', 'HEAD');
   await write(root, 'src/change.txt', 'after\nsecond\n');
   await write(root, workflow, 'name: current\n');
+  await write(root, 'oversized.txt', 'x'.repeat(1024 * 1024 + 1));
   git(root, 'add', '.');
-  git(root, 'commit', '-m', 'two paths for observation');
+  git(root, 'commit', '-m', 'changes for observation');
   const sha = git(root, 'rev-parse', 'HEAD');
   const before = await preservationSnapshot(root);
   const finding = thread(sha, { isOutdated: false, comments: { totalCount: 1, pageInfo: { hasNextPage: false }, nodes: [{ ...inline(sha),
@@ -364,9 +365,9 @@ test('combined reports group exact paths, preserve historical threads and safely
   } });
   const { github } = fixture({ sha, base: start, threads: [finding, historical] });
   const report = await inspectRepository(root, { base: 'main', git: fixtureGit, github,
-    evidence: { pr: 12, reviews: true, sources: [{ path: 'src/change.txt', startLine: 1, endLine: 2 }] } });
+    evidence: { pr: 12, reviews: true, sources: [{ path: 'src/change.txt', startLine: 1, endLine: 2 }, { path: 'oversized.txt', startLine: 1, endLine: 1 }] } });
   const scope = report.evidence.reviews.footprint;
-  assert.equal(scope.pathCount, 2);
+  assert.equal(scope.pathCount, 3);
   assert.equal(scope.mergeBase, start);
   assert.deepEqual(scope.areas.find((area) => area.area === 'src/').files[0].sourceRanges, [[1, 2]]);
   assert.deepEqual(scope.areas.find((area) => area.area === 'src/').files[0].threadIds, ['PRRT_1']);
@@ -380,6 +381,7 @@ test('combined reports group exact paths, preserve historical threads and safely
     assert(output.includes('remediation unverified'));
     assert(output.includes('4323919281'));
     assert(output.includes('workflow checks 82'));
+    assert(output.includes('SOURCE_BLOB_TOO_LARGE (observed 1048577 bytes; limit 1048576 bytes)'));
     assert(!output.includes('\u001b'));
     assert(!output.includes('invisible'));
     assert(!output.includes('<img'));

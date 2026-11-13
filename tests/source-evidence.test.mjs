@@ -5,8 +5,10 @@ import { symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { inspectRepository, renderReport } from '../src/inspect.mjs';
 import { parseSourceLocator, readSourceReferences } from '../src/source-evidence.mjs';
+import { runReadCommand } from '../src/process.mjs';
 import { accessible, fixtureGit, git, preservationSnapshot, repository, write } from './helpers.mjs';
 
+const blobLimit = 1024 * 1024;
 const options = { base: 'main', git: fixtureGit, github: accessible };
 const inspect = (root, inputs, extra) => inspectRepository(root, { ...options, ...extra, evidence: {
   sources: inputs.map(parseSourceLocator), commit: extra?.commit,
@@ -59,22 +61,87 @@ test('historical evidence ignores replacement objects and remains stale against 
 });
 
 test('source inspection distinguishes absent paths/ranges, unsupported blobs, and malformed references', async (t) => {
-  const root = await repository(t, { 'nested/lines': 'one\n', 'oversized': 'z'.repeat(128 * 1024 + 1) });
+  const root = await repository(t, { 'nested/lines': 'one\n', 'binary': 'before\0after\n' });
   await symlink('nested/lines', join(root, 'link'));
   await writeFile(join(root, 'non-utf8'), Buffer.from([0xff, 0x0a]));
   git(root, 'add', '.');
   git(root, 'commit', '-m', 'unsupported source objects');
-  const { evidence } = await inspect(root, ['missing:1', 'nested/lines:2', 'nested:1', 'link:1', 'non-utf8:1', 'oversized:1', '../README.md:1', 'README.md:0']);
+  const { evidence } = await inspect(root, ['missing:1', 'nested/lines:2', 'nested:1', 'link:1', 'non-utf8:1', 'binary:1', '../README.md:1', 'README.md:0']);
   assert.deepEqual(evidence.sources.map((item) => [item.validation, item.resolution, item.diagnostic]), [
     ['valid', 'missing', 'SOURCE_PATH_MISSING'], ['valid', 'missing', 'SOURCE_RANGE_MISSING'],
     ['unsupported', 'not-attempted', 'SOURCE_NOT_REGULAR_FILE'], ['unsupported', 'not-attempted', 'SOURCE_NOT_REGULAR_FILE'],
-    ['unsupported', 'not-attempted', 'SOURCE_NOT_UTF8_TEXT'], ['unsupported', 'not-attempted', 'SOURCE_BLOB_TOO_LARGE'],
+    ['unsupported', 'not-attempted', 'SOURCE_NOT_UTF8_TEXT'], ['unsupported', 'not-attempted', 'SOURCE_NOT_UTF8_TEXT'],
     ['malformed', 'not-attempted', 'SOURCE_REFERENCE_MALFORMED'], ['malformed', 'not-attempted', 'SOURCE_REFERENCE_MALFORMED'],
   ]);
   assert(evidence.sources.every((item) => item.binding === 'unknown' && item.freshness === 'unknown'));
   const absentCommit = await inspect(root, ['README.md:1'], { commit: 'a'.repeat(40) });
   assert.equal(absentCommit.evidence.sources[0].diagnostic, 'SOURCE_COMMIT_UNAVAILABLE');
   assert.equal(absentCommit.evidence.sources[0].resolution, 'unavailable');
+});
+
+test('committed source blob ceiling is inclusive and oversized contents are never requested', async (t) => {
+  // Newline-heavy text also exercises the worst case for the old split-based count.
+  const root = await repository(t, { 'under.txt': '\n'.repeat(blobLimit - 1), 'at.txt': '\n'.repeat(blobLimit),
+    'over.txt': '\n'.repeat(blobLimit + 1) });
+  const oversizedBlob = git(root, 'rev-parse', 'HEAD:over.txt');
+  const reads = [];
+  const atLimit = `at.txt:${blobLimit}`;
+  const report = await inspect(root, [`under.txt:${blobLimit - 1}`, atLimit, `at.txt:${blobLimit + 1}`, 'over.txt:1',
+    ...Array(4).fill(atLimit)], {
+    readSources: (root, subject, locators) => readSourceReferences(root, subject, locators, { run: (command, args, options) => {
+      if (options.rawOutput) {
+        assert(!args.includes(oversizedBlob), 'must reject before requesting blob bytes');
+        reads.push(args.at(-1));
+      }
+      return runReadCommand(command, args, options);
+    } }),
+  });
+  const [under, at, beyond, over, ...repeated] = report.evidence.sources;
+  assert.equal(reads.length, 7);
+  for (const item of repeated) {
+    assert.deepEqual(item, at);
+  }
+  assert.deepEqual([under.resolution, under.observed.lineCount, at.resolution, at.observed.lineCount],
+    ['resolved', blobLimit - 1, 'resolved', blobLimit]);
+  assert.equal(beyond.diagnostic, 'SOURCE_RANGE_MISSING');
+  assert.equal(beyond.resolution, 'missing');
+  assert.deepEqual(JSON.parse(JSON.stringify(over)), {
+    type: 'source', reference: { subject: at.reference.subject, path: 'over.txt', startLine: 1, endLine: 1 }, observed: null,
+    validation: 'unsupported', resolution: 'not-attempted', binding: 'unknown', freshness: 'unknown',
+    execution: 'not-applicable', provenance: 'unverified', correspondence: 'unknown', diagnostic: 'SOURCE_BLOB_TOO_LARGE',
+    blobSize: { bytes: blobLimit + 1, limitBytes: blobLimit },
+  });
+  assert(renderReport(report).includes('over.txt:1-1 | unsupported/not-attempted/unknown/unknown | provenance unverified'
+    + ' | SOURCE_BLOB_TOO_LARGE (observed 1048577 bytes; limit 1048576 bytes)'));
+});
+
+test('moderately large committed sources resolve the 3FC-shaped ranges without exporting content', async (t) => {
+  const cases = [['repository.ts', 282_308, 3513, 3592], ['repository.test.ts', 328_350, 505, 685]];
+  const root = await repository(t, Object.fromEntries(cases.map(([path, bytes, , end]) => {
+    const prefix = 'synthetic fixture content\n'.repeat(end - 1);
+    return [path, prefix + 'x'.repeat(bytes - prefix.length)];
+  })));
+  const before = await preservationSnapshot(root);
+  const { evidence } = await inspect(root, cases.map(([path, , start, end]) => `${path}:${start}-${end}`));
+  for (const [i, [path, bytes, start, end]] of cases.entries()) {
+    const item = evidence.sources[i];
+    assert.equal(Number(git(root, 'cat-file', '-s', `HEAD:${path}`)), bytes);
+    assert.deepEqual([item.reference.startLine, item.reference.endLine, item.observed.lineCount], [start, end, end]);
+    assert.equal(item.observed.blob, git(root, 'rev-parse', `HEAD:${path}`));
+    assert.deepEqual([item.resolution, item.binding, item.provenance, item.freshness], ['resolved', 'matched', 'verified', 'current']);
+  }
+  assert(!JSON.stringify(evidence).includes('synthetic fixture content'));
+  assert.deepEqual(await preservationSnapshot(root), before);
+});
+
+test('an altered blob of the expected byte length fails identity verification', async (t) => {
+  const root = await repository(t, { 'tracked.txt': 'first\n' });
+  const subject = { repository: 'example/synthetic', commit: git(root, 'rev-parse', 'HEAD') };
+  const [item] = await readSourceReferences(root, subject, [parseSourceLocator('tracked.txt:1')], { run: (command, args, options) => options.rawOutput
+    ? { ok: true, stdout: Buffer.from('other\n') }
+    : runReadCommand(command, args, options) });
+  assert.deepEqual([item.diagnostic, item.resolution, item.binding, item.provenance, item.observed],
+    ['SOURCE_BLOB_MISMATCHED', 'unavailable', 'mismatched', 'unverified', null]);
 });
 
 test('unavailable Git objects cannot trigger transport and a different resolved SHA cannot substitute for the pin', async () => {
