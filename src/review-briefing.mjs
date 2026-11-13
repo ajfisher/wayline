@@ -1,5 +1,27 @@
 const row = (text, link = null) => ({ text, link });
 const show = (value) => value ?? 'unknown';
+const terminalPathLimit = 40;
+
+function currencyCounts(records) {
+  const current = records.filter((record) => record.freshness === 'current').length;
+  const historical = records.filter((record) => record.freshness === 'stale').length;
+  return `${current} current-head, ${historical} historical, ${records.length - current - historical} with unknown currency`;
+}
+
+function ciCoverage({ state, refresh, observations }) {
+  if (!observations.length) {
+    return 'No CI checks observed; execution coverage is unknown.';
+  }
+  const outcomes = [['success', 'successful'], ['failure', 'failed'], ['pending', 'pending'], ['not-run', 'not run'], ['unknown', 'unknown execution']]
+    .flatMap(([execution, label]) => {
+      const count = observations.filter((check) => check.execution === execution).length;
+      return count ? [`${count} ${label}`] : [];
+    });
+  const nonCurrent = observations.filter((check) => check.freshness !== 'current').length;
+  return `CI checks observed: ${observations.length} (${outcomes.join(', ')}).`
+    + (nonCurrent ? ` ${nonCurrent} with stale or unknown currency.` : '')
+    + (state !== 'complete' || refresh !== 'stable' ? ' Outcomes are partial; execution coverage is unknown.' : '');
+}
 
 function reviewRow(review) {
   const identity = review.actor;
@@ -39,7 +61,7 @@ export function reviewBriefing({ subject, target, reviews, checks }) {
   const open = reviews.threads.filter((thread) => thread.state !== 'resolved');
   const resolved = reviews.threads.filter((thread) => thread.state === 'resolved');
   const current = reviews.observations.filter((review) => review.freshness === 'current');
-  const clean = current.filter((review) => review.mechanism === 'codex-receipt' && review.findingDisposition === 'reported-clean');
+  const clean = current.filter((review) => review.mechanism === 'codex-receipt' && review.provenance === 'verified' && review.findingDisposition === 'reported-clean');
   const concerns = reviews.observations.filter((review) => review.findingDisposition === 'changes-requested' || review.hasUnresolvedFindings || review.completion === 'pending');
   const otherReviews = [...current, ...reviews.observations.filter((review) => review.freshness !== 'current')]
     .filter((review) => !concerns.includes(review));
@@ -50,8 +72,11 @@ export function reviewBriefing({ subject, target, reviews, checks }) {
     row(`PR comparison ${target.state} · initial head ${show(target.initial?.head)} · rechecked ${show(target.current?.head)}`
       + (target.initial?.base !== target.current?.base ? ` · base ${show(target.initial?.base)} → ${show(target.current?.base)}` : '')),
     row(`Review collection ${reviews.state}; recheck ${reviews.refresh}. CI collection ${checks.state}; recheck ${checks.refresh}.`),
-    row(`${open.length} open or uncertain thread(s) observed; ${resolved.length} marked resolved. ${clean.length} corroborated clean receipt(s) on the PR head.`),
-    row(`${concerns.length} review record(s) report concerns or are pending; ${failures.length} CI failure(s) observed. See currency on each record.`),
+    row(ciCoverage(checks)),
+    row(`Review records observed: ${currencyCounts(reviews.observations)}.`),
+    row(`Review threads observed: ${currencyCounts(reviews.threads)}. ${open.length} open or uncertain; ${resolved.length} marked resolved by GitHub.`
+      + (resolved.length ? ' Remediation unverified.' : '')),
+    row(`Verified clean Codex receipts on the current head: ${clean.length}. Behavioural acceptance is unassessed.`),
   ];
   const issues = [
     ...concerns.map(reviewRow),
@@ -63,15 +88,17 @@ export function reviewBriefing({ subject, target, reviews, checks }) {
     ? `${footprint.state} local comparison: ${footprint.pathCount} path(s), observed base ${footprint.base}; merge base ${footprint.mergeBase} → ${footprint.head}${footprint.reason ? ` (${footprint.reason})` : ''}.`
     : `Changed areas unavailable: ${footprint.reason}.`),
   row('Path matches are navigation cues. Significance, behavioural correspondence and remediation are unassessed.')];
+  let terminalPathsRemaining = terminalPathLimit;
   for (const { area, files } of footprint.areas) {
-    const linked = (file) => file.roles.length || file.threadIds.length || file.sourceRanges.length || file.checkRunIds.length;
     const counts = ['A', 'M', 'D'].map((status) => `${status}:${files.filter((file) => file.status === status).length}`).join(' ');
     const other = files.filter((file) => !['A', 'M', 'D'].includes(file.status)).length;
-    const details = files.map((file) => ({ ...row(`${file.status} ${file.path}${file.roles.length ? ` [${file.roles.join(', ')}]` : ''}`
+    const details = files.map((file) => row(`${file.status} ${file.path}${file.roles.length ? ` [${file.roles.join(', ')}]` : ''}`
       + (file.threadIds.length ? ` · same path threads ${file.threadIds.join(', ')}` : '')
       + (file.sourceRanges.length ? ` · source lines ${file.sourceRanges.map(([start, end]) => `${start}–${end}`).join(', ')}` : '')
-      + (file.checkRunIds.length ? ` · workflow checks ${file.checkRunIds.join(', ')}` : '')), htmlOnly: !linked(file) }));
-    const omitted = details.filter((detail) => detail.htmlOnly).length;
+      + (file.checkRunIds.length ? ` · workflow checks ${file.checkRunIds.join(', ')}` : '')));
+    const shown = Math.min(details.length, terminalPathsRemaining);
+    const omitted = details.length - shown;
+    terminalPathsRemaining -= shown;
     footprintRows.push({ ...row(`${area} — ${files.length} captured path(s) (${counts}${other ? ` other:${other}` : ''})`), details, detailLabel: 'Changed paths', omitted });
   }
   if (footprint.unlinkedThreadIds.length) {
@@ -96,7 +123,7 @@ export function reviewBriefing({ subject, target, reviews, checks }) {
 export function renderReviewBriefing(evidence) {
   const item = ({ text, link }, indent) => `${indent}${text}${link ? ` — ${link}` : ''}`;
   return reviewBriefing(evidence).flatMap(({ title, rows }) => [title, ...rows.flatMap((entry) => [item(entry, '  '),
-    ...(entry.details ?? []).filter((detail) => !detail.htmlOnly).map((detail) => item(detail, '    ')),
-    ...(entry.omitted ? [`    ${entry.omitted} additional path(s) listed in HTML/JSON.`] : []),
+    ...(entry.details ?? []).slice(0, entry.omitted ? -entry.omitted : undefined).map((detail) => item(detail, '    ')),
+    ...(entry.omitted ? [`    ${entry.omitted} path(s) omitted from terminal; listed in HTML/JSON.`] : []),
   ])]);
 }

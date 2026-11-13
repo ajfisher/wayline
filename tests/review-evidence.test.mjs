@@ -110,6 +110,72 @@ const observe = (scenario, request = {}) => observeEvidence({ githubRepository: 
   { pr: 12, reviews: true, ...request }, { github: scenario.github });
 const cleanRows = (report) => report.reviews.observations.filter((item) => item.mechanism === 'codex-receipt'
   && item.findingDisposition === 'reported-clean' && item.freshness === 'current');
+const humanViews = (evidence) => {
+  const report = { evidence, inspection: { repository: null, github: { state: 'accessible' },
+    inventory: [], intentPointers: [], diagnostics: [], limitations: [] } };
+  return [renderReport(report), renderReviewHtml(report)];
+};
+
+test('briefing reports empty CI and historical resolved findings separately, as on PR #3', async () => {
+  const threads = Array.from({ length: 10 }, (_, i) => thread(older, { id: `PRRT_${i}`, isResolved: true,
+    comments: { totalCount: 1, pageInfo: { hasNextPage: false }, nodes: [{ ...inline(older, i), replyTo: null }] },
+  }));
+  const evidence = await observe(fixture({ threads, formals: [formal('COMMENTED', older)],
+    override: (kind) => kind === 'check-runs' ? listing('check_runs', []) : null }));
+  assert.equal(evidence.checks.state, 'complete');
+  assert.deepEqual(evidence.checks.observations, []);
+  assert.equal(evidence.reviews.threads.length, 10);
+  for (const output of humanViews(evidence)) {
+    assert(output.includes('No CI checks observed; execution coverage is unknown.'));
+    assert(output.includes('Review threads observed: 0 current-head, 10 historical, 0 with unknown currency. 0 open or uncertain; 10 marked resolved by GitHub. Remediation unverified.'));
+    assert(output.includes('Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed.'));
+    assert(!output.includes('0 CI failure'));
+  }
+});
+
+test('briefing reports the observed success and clean receipt as on PR #5, without treating partial CI as complete', async () => {
+  const evidence = await observe(fixture());
+  for (const output of humanViews(evidence)) {
+    assert(output.includes('CI checks observed: 1 (1 successful).'));
+    assert(output.includes('Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed.'));
+    assert(!output.includes('execution coverage is unknown'));
+  }
+  const [check] = evidence.checks.observations;
+  const partial = { ...evidence, checks: { ...evidence.checks, state: 'incomplete', refresh: 'not-attempted',
+    observations: [{ ...check, freshness: 'unknown' }, { ...check, execution: 'failure', freshness: 'unknown',
+      reference: { ...check.reference, checkRunId: 83 }, observed: { ...check.observed, conclusion: 'failure' } }],
+  } };
+  for (const output of humanViews(partial)) {
+    assert(output.includes('CI collection incomplete; recheck not-attempted.'));
+    assert(output.includes('CI checks observed: 2 (1 successful, 1 failed). 2 with stale or unknown currency. Outcomes are partial; execution coverage is unknown.'));
+  }
+});
+
+test('terminal path limit keeps early unlinked paths and retains all captured paths in HTML and JSON', async () => {
+  const evidence = await observe(fixture());
+  const file = (path, roles = []) => ({ path, status: 'A', roles, threadIds: [], sourceRanges: [], checkRunIds: [] });
+  const ordinary = Array.from({ length: 39 }, (_, i) => file(`docs/fixtures/ordinary-${i}.json`));
+  const code = [file('src/ordinary.mjs'), { ...file('src/source.mjs'), sourceRanges: [[1, 3]] }];
+  const deferred = [file('tools/AGENTS.md', ['guidance'])];
+  evidence.reviews.footprint = { state: 'complete', base, head, mergeBase: base, pathCount: 42, unlinkedThreadIds: [], areas: [
+    { area: 'docs/', files: ordinary }, { area: 'src/', files: code }, { area: 'tools/', files: deferred },
+  ] };
+  const json = JSON.stringify(evidence);
+  const [terminal, html] = humanViews(evidence);
+  for (const { path } of [...ordinary, code[0]]) {
+    assert(terminal.includes(path), path);
+  }
+  for (const { path } of [code[1], ...deferred]) {
+    assert(!terminal.includes(path), path);
+  }
+  assert.equal(terminal.match(/1 path\(s\) omitted from terminal; listed in HTML\/JSON\./g)?.length, 2);
+  for (const { path } of [...ordinary, ...code, ...deferred]) {
+    assert(html.includes(path), path);
+    assert(json.includes(path), path);
+  }
+  assert.equal(JSON.stringify(evidence), json);
+  assert.deepEqual(humanViews(evidence), [terminal, html]);
+});
 
 test('verified Codex completion, formal states and open findings stay separate beside green CI', async () => {
   const formals = ['COMMENTED', 'APPROVED', 'CHANGES_REQUESTED', 'PENDING', 'DISMISSED'].map((state, i) => formal(state, head, i));
