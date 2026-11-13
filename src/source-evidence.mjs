@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isSha1, localGit } from './git.mjs';
 
 export const maxSourceReferences = 8;
-const maxBlobBytes = 128 * 1024;
+const maxBlobBytes = 1024 * 1024;
 
 export function parseSourceLocator(input) {
   const match = /^(.+):([0-9]+)(?:-([0-9]+))?$/s.exec(input);
@@ -65,12 +65,12 @@ export async function readSourceReferences(root, subject, locators, { run } = {}
       return stop('SOURCE_NOT_REGULAR_FILE', { validation: 'unsupported' });
     }
     const size = await git(['--no-replace-objects', 'cat-file', '-s', blob]);
-    if (!size.ok || !/^\d+\n$/.test(size.stdout)) {
+    const bytes = Number(size.stdout);
+    if (!size.ok || !/^\d+\n$/.test(size.stdout) || !Number.isSafeInteger(bytes)) {
       return stop('SOURCE_BLOB_UNAVAILABLE', { resolution: 'unavailable' });
     }
-    const bytes = Number(size.stdout);
     if (bytes > maxBlobBytes) {
-      return stop('SOURCE_BLOB_TOO_LARGE', { validation: 'unsupported' });
+      return stop('SOURCE_BLOB_TOO_LARGE', { validation: 'unsupported', blobSize: { bytes, limitBytes: maxBlobBytes } });
     }
     const content = await git(['--no-replace-objects', 'cat-file', 'blob', blob], { rawOutput: true });
     if (!content.ok || content.stdout.length !== bytes) {
@@ -88,7 +88,10 @@ export async function readSourceReferences(root, subject, locators, { run } = {}
     if (text.includes('\0')) {
       return stop('SOURCE_NOT_UTF8_TEXT', { validation: 'unsupported' });
     }
-    const lineCount = text ? text.split('\n').length - Number(text.endsWith('\n')) : 0;
+    let lineCount = Number(text.length > 0 && !text.endsWith('\n'));
+    for (let newline = text.indexOf('\n'); newline !== -1; newline = text.indexOf('\n', newline + 1)) {
+      lineCount++;
+    }
     const observed = { commit, path, blob, mode, lineCount };
     if (endLine > lineCount) {
       return stop('SOURCE_RANGE_MISSING', { observed, resolution: 'missing' });

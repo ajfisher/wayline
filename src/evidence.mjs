@@ -82,7 +82,8 @@ export function renderEvidence(evidence) {
   const { subject, target, sources, checks } = evidence;
   const sourceLines = sources.map(({ reference, observed, ...result }) =>
     `  ${reference.path}:${reference.startLine ?? '?'}-${reference.endLine ?? '?'} | ${result.validation}/${result.resolution}/${result.binding}/${result.freshness} | provenance ${result.provenance}`
-    + (observed ? ` | blob ${observed.blob}, ${observed.lineCount} lines` : '') + (result.diagnostic ? ` | ${result.diagnostic}` : ''));
+    + (observed ? ` | blob ${observed.blob}, ${observed.lineCount} lines` : '') + (result.diagnostic ? ` | ${result.diagnostic}` : '')
+    + (result.blobSize ? ` (observed ${result.blobSize.bytes} bytes; limit ${result.blobSize.limitBytes} bytes)` : ''));
   const lines = [
     `Evidence (read-only): ${subject.repository ?? 'local repository'} @ ${subject.commit ?? 'unknown'}`,
     `Comparison: ${target.kind}${target.number ? ` #${target.number}` : ''} ${target.state} | initial ${target.initial?.head ?? 'unknown'} | rechecked ${target.current?.head ?? 'unknown'}`,
