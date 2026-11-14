@@ -160,6 +160,9 @@ export async function evaluateChanges(root, comparison, { caseBytes, intentBytes
   const scoring = approved || reference.status === 'synthetic';
   requireInput((scoring && text(reference.reviewer)) || reference.status === 'draft',
     'Expected an approved, synthetic or draft reference. Scoring inputs require a named reviewer.');
+  const { noMaterialChanges = false } = reference;
+  requireInput(typeof noMaterialChanges === 'boolean', 'Reference noMaterialChanges must be a boolean.');
+  const noMaterialChangesAcknowledged = approved && noMaterialChanges;
   const referenceSha256 = digest(referenceBytes);
   const candidateSha256 = digest(candidateBytes);
   const intent = decoder.decode(intentBytes);
@@ -167,6 +170,14 @@ export async function evaluateChanges(root, comparison, { caseBytes, intentBytes
   const claims = changeRecords(candidate, 0, false);
   const referenceCoverage = coverage(paths, reference.coverage, 'reference coverage');
   const candidateCoverage = coverage(paths, candidate.coverage, 'candidate coverage');
+  if (approved) {
+    const { unreported, unclassified, omitted } = referenceCoverage.counts;
+    requireInput(labels.length > 0 || unreported < paths.length || noMaterialChangesAcknowledged,
+      'An approved reference needs labels, declared coverage or noMaterialChanges: true.');
+    requireInput(!noMaterialChangesAcknowledged || (unclassified === 0 && omitted === 0
+      && labels.every((label) => label.kind === 'routine' && label.judgement === 'settled')),
+    'noMaterialChanges: true conflicts with material or unresolved labels or declared coverage gaps.');
+  }
   let complete = false;
   let verdicts = new Map();
   if (adjudicationBytes) {
@@ -185,8 +196,9 @@ export async function evaluateChanges(root, comparison, { caseBytes, intentBytes
   const outcomes = counts(scoredClaims, 'outcome', [...dispositions, 'pending']);
   const materialCounts = counts(scoredLabels, 'state', ['matched', 'missed', 'pending']);
   const unverified = scoredLabels.filter((item) => item.state === 'reference-unverified').length;
-  const material = scoring
-    ? { total: materialCounts.matched + materialCounts.missed + materialCounts.pending + unverified, ...materialCounts, unverified,
+  const total = materialCounts.matched + materialCounts.missed + materialCounts.pending + unverified;
+  const material = scoring && (!approved || total > 0 || noMaterialChangesAcknowledged)
+    ? { total, ...materialCounts, unverified,
         sourceSupported: scoredLabels.filter((item) => item.sourceSupported).length }
     : null;
   return {
@@ -194,7 +206,7 @@ export async function evaluateChanges(root, comparison, { caseBytes, intentBytes
     scope: { case: fixture.id, comparison, repository: fixture.repository, base, head, caseSha256 },
     inputs: { referenceSha256, candidateSha256, adjudicationSha256: adjudicationBytes ? digest(adjudicationBytes) : null },
     adjudication: adjudicationBytes ? complete ? 'complete' : 'partial' : 'not-supplied',
-    reference: { status: reference.status, coverage: referenceCoverage, changes: scoredLabels, material },
+    reference: { status: reference.status, noMaterialChangesAcknowledged, coverage: referenceCoverage, changes: scoredLabels, material },
     candidate: {
       coverage: candidateCoverage, changes: scoredClaims, totalClaims: scoredClaims.length,
       outcomes,

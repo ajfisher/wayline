@@ -63,6 +63,7 @@ test('binds the frozen #14 intent and empty worksheet to the ordered comparison 
   assert.equal(hash(intentBytes), fixture.intent.bodySha256);
   assert.equal(draft.caseSha256, hash(caseBytes));
   assert.equal(draft.status, 'draft');
+  assert.equal(draft.noMaterialChanges, false);
   assert.deepEqual(draft.changes, []);
   assert.deepEqual(draft.coverage, []);
   assert.deepEqual(Object.keys(comparisons), ['pr-15', 'pr-16', 'cumulative']);
@@ -184,6 +185,43 @@ test('keeps draft, partial and empty evaluations from implying adjudicated misse
   const empty = await evaluateChanges(root, 'single', inputs([]));
   assert.equal(empty.reference.material.total, 0);
   assert.equal(empty.candidate.totalClaims, 0);
+});
+
+test('approval distinguishes an empty worksheet, a bounded pass and an explicit no-material judgement', async (t) => {
+  const { root, reference, inputs, label } = await syntheticCase(t);
+  reference.status = 'approved';
+  await assert.rejects(evaluateChanges(root, 'single', inputs()), /approved reference needs labels, declared coverage or noMaterialChanges/);
+  reference.noMaterialChanges = 'true';
+  await assert.rejects(evaluateChanges(root, 'single', inputs()), /noMaterialChanges must be a boolean/);
+
+  reference.noMaterialChanges = false;
+  reference.coverage = [{ path: 'notes.md', state: 'assessed' }, { path: 'removed.txt', state: 'omitted', note: 'Time limit.' }];
+  const bounded = await evaluateChanges(root, 'single', inputs([]));
+  assert.equal(bounded.reference.status, 'approved');
+  assert.equal(bounded.reference.material, null);
+  assert.equal(bounded.reference.noMaterialChangesAcknowledged, false);
+  assert.deepEqual(bounded.reference.coverage.counts, { assessed: 1, unclassified: 0, omitted: 1, unreported: 2 });
+
+  reference.noMaterialChanges = true;
+  await assert.rejects(evaluateChanges(root, 'single', inputs()), /conflicts with material or unresolved labels or declared coverage gaps/);
+  reference.coverage = [];
+  const deliberate = await evaluateChanges(root, 'single', inputs([]));
+  assert.equal(deliberate.reference.noMaterialChangesAcknowledged, true);
+  assert.deepEqual(deliberate.reference.material, { total: 0, matched: 0, missed: 0, pending: 0, unverified: 0, sourceSupported: 0 });
+  assert.equal(deliberate.reference.coverage.counts.unreported, 4);
+
+  reference.changes = [label('r1', 'behaviour', undefined, 'disputed')];
+  await assert.rejects(evaluateChanges(root, 'single', inputs()), /conflicts with material or unresolved labels or declared coverage gaps/);
+  reference.noMaterialChanges = false;
+  const disputed = await evaluateChanges(root, 'single', inputs());
+  assert.equal(disputed.reference.changes[0].state, 'disputed');
+  assert.equal(disputed.reference.material, null);
+
+  reference.changes = [label('r1', 'behaviour')];
+  const labelled = await evaluateChanges(root, 'single', inputs([]));
+  assert.equal(labelled.reference.material.total, 1);
+  assert.equal(labelled.reference.material.missed, 1);
+  assert.equal(labelled.reference.coverage.counts.unreported, 4);
 });
 
 test('rejects altered revisions, scope mismatches, incomplete final verdicts and changed inventory', async (t) => {
