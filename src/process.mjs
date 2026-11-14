@@ -39,15 +39,17 @@ function release(pid) {
 
 // Trusted adapters select executables/arguments; no shell and no target scripts.
 // spawn is intentional: execFile does not forward detached to its internal spawn.
-export function runReadCommand(command, args, { cwd, env = process.env, timeoutMs = 5_000, acceptedExitCodes = [0], rejectStderr = false, rawOutput = false } = {}) {
+export function runReadCommand(command, args, { cwd, env = process.env, timeoutMs = 5_000, acceptedExitCodes = [0], rejectStderr = false,
+  rawOutput = false, input } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { cwd, env, detached: true, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
     own(child.pid);
     const stdout = [];
     let stderr = '';
     let bytes = 0;
     let failed = false;
     let denied = false;
+    let limit;
     const groupExists = () => {
       if (!child.pid) {
         return false;
@@ -68,6 +70,7 @@ export function runReadCommand(command, args, { cwd, env = process.env, timeoutM
     };
     const timer = setTimeout(() => {
       failed = true;
+      limit ??= 'timeout';
       kill();
     }, timeoutMs);
     for (const [stream, isOutput] of [[child.stdout, true], [child.stderr, false]]) {
@@ -75,6 +78,7 @@ export function runReadCommand(command, args, { cwd, env = process.env, timeoutM
         bytes += chunk.length;
         if (bytes > 2 * 1024 * 1024) {
           failed = true;
+          limit ??= 'output-limit';
           kill();
           return;
         }
@@ -89,6 +93,12 @@ export function runReadCommand(command, args, { cwd, env = process.env, timeoutM
       failed = true;
       denied = error.code === 'EACCES';
     });
+    if (child.stdin) {
+      child.stdin.on('error', () => {
+        failed = true;
+      });
+      child.stdin.end(input);
+    }
     // close follows actual exit and stream closure, including failed spawns.
     child.on('close', async (code) => {
       clearTimeout(timer);
@@ -106,7 +116,7 @@ export function runReadCommand(command, args, { cwd, env = process.env, timeoutM
       }
       const ok = acceptedExitCodes.includes(code) && !failed && !survivors && cleanup === 'verified' && (!rejectStderr || !stderr);
       const output = Buffer.concat(stdout);
-      resolve({ ok, stdout: rawOutput ? output : output.toString('utf8'), exitCode: code, cleanup,
+      resolve({ ok, stdout: rawOutput ? output : output.toString('utf8'), exitCode: code, cleanup, ...(limit ? { limit } : {}),
         // Never export stderr: it can contain credentials or private response bodies.
         state: ok ? 'available' : denied || /permission denied/i.test(stderr) ? 'denied' : 'unavailable' });
     });

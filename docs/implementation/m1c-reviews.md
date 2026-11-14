@@ -12,9 +12,19 @@ Use `--commit` with a full SHA to pin the selected subject. The report distingui
 
 ## What to inspect
 
-Start with open threads, changes requested and collection gaps. An empty CI collection leaves execution coverage unknown. Review completion, actor provenance, SHA currency, findings and behavioural correspondence are separate. A formal `COMMENTED` review is commentary; `APPROVED` records a GitHub action. A different actor account does not establish independence beyond that identity. Dismissed or edited formal reviews are retained without a current assertion. Thread resolution records GitHub state and, where available, the resolver; it does not establish remediation or settle a dispute. Original and remapped anchors and parent review commits are distinct.
+Start with change distribution, evidence collection gaps and open threads. An empty CI collection leaves execution coverage unknown. A provider-reported cancellation remains visible alongside the execution assessment. Review completion, actor provenance, SHA currency, findings and behavioural correspondence are separate. A formal `COMMENTED` review is commentary. `APPROVED` records a GitHub action. A different actor account does not establish independence beyond that identity. Dismissed or edited formal reviews are retained without a current assertion. Thread resolution records GitHub state and, where available, the resolver. Remediation remains unverified. Original and remapped anchors and parent review commits are distinct.
 
-The briefing groups the local path comparison from the unique merge base to the selected PR head. It shows additions, modifications, deletions and other path changes by area, with known control/intent paths and exact-path links to review threads, committed source ranges and bound workflow checks. A path match is navigation, not evidence that a finding applies to the new code. Unlinked threads remain visible. A different historical pin has no established historical base; the report withholds that comparison. Renames appear as addition/deletion. The terminal lists the first 40 captured paths in area order and shows omitted counts. Roles and links do not affect selection; HTML and JSON retain all captured paths (up to 400).
+### Change distribution
+
+[Issue #21](https://github.com/ajfisher/wayline/issues/21) measures the local committed change from the unique local merge base of GitHub's reported base and selected PR head to that head. The report identifies all three commits and compares the local path count with GitHub's file count when available. Matching counts establish count agreement. A mismatch or change in the reported count, truncated output or unsupported path encoding makes the path comparison incomplete. A different historical pin requires an established historical base before Wayline can compare it. Renames appear as a deletion and an addition, which can differ from GitHub's file count.
+
+Each path has one primary purpose. The ordered path and filename rules recognise tests and fixtures first, followed by explicit policy or intent candidates, CI and infrastructure, images, design assets, scripts, configuration, documentation and source code. Unmatched paths stay unclassified. Existing role tags remain available separately. A change to a guidance, policy or decision file identifies a candidate touchpoint. The report leaves the underlying decision and its impact unassessed.
+
+The summary shows measured additions and deletions and how many captured paths have unknown line counts. Shares use the reported measured additions as their denominator. Line measurement uses Git 2.41+ with the empty tree as the attribute source and local object sizes checked before `--numstat`. It uses Git's text/binary detection on committed blobs and withholds counts for symlinks, submodule pointers, oversized blobs, incomplete inventories and unavailable measurements. Local `info/attributes` is checked before and after measurement. When observed or unreadable it prevents measurement because it can override the attribute source.
+
+Each Git command retains the existing five-second and 2 MiB combined-output bounds. The line pass preflights at most 400 paths, with a 2 MiB limit per eligible blob and 32 MiB across selected blob pairs. External diff commands, text conversion, filters and network fetches are disabled or avoided for the comparison. The inspector keeps the local path inventory if the line pass fails.
+
+Path-link counts cover captured paths. They describe matched source ranges, matched workflow-definition paths and same-path review threads of any currency. A file can appear in several evidence counts and only once in the linked-path total. Claims and remediation remain unassessed. The terminal lists the first 40 captured paths from the original area order, regardless of role or links, and shows each category's omitted count. HTML and JSON retain all captured paths. JSON keeps `evidence.reviews.footprint.areas` as the path inventory and adds category and coverage totals.
 
 ## Provenance and bounds
 
@@ -26,5 +36,15 @@ The calibrated `github.com` Codex v1 adapter checks the expected bot account and
 
 - [PR #5](https://github.com/ajfisher/wayline/pull/5) at `7159427e9a6628f45aa7a3932ac71d313cdddd60`: [receipt 6374272803](https://github.com/ajfisher/wayline/pull/5#issuecomment-6374272803) reports prefix `7159427e9a` and equal creation/update time `2026-10-23T20:38:43Z`. The [managed summary 6329492066](https://github.com/ajfisher/wayline/pull/5#issuecomment-6329492066) records completion and no findings at the full head, updated `20:38:45Z`. The [earlier-head review request](https://github.com/ajfisher/wayline/pull/5#issuecomment-6374247527) documents a nonterminal review against `da7956f25c1a0ea76fccada42706bbec832bfca2`; the current summary does not retain that old revision.
 - [PR #3](https://github.com/ajfisher/wayline/pull/3) at `486ffe11247a4bc01a35b7fc99d963273962cc03`: [finding 4323919281](https://github.com/ajfisher/wayline/pull/3#discussion_r4323919281), from review `5583769079` at `5aaad1ba5f171365382af12028003f66b261fd72`, is in a resolved, outdated thread. Its disposition and remediation stay unverified alongside the current-head Codex evidence.
+
+Live change measurements from the same pinned heads:
+
+| PR | Local merge base | Paths and lines | Purpose distribution |
+| --- | --- | --- | --- |
+| Wayline #3 | `7d6c312d146e77567bbf91f6e1357d77484b8b4a` | 22, +7,439/−1 | 13 fixtures account for +7,024 lines (94% of additions). |
+| Wayline #5 | `b891ad22f524c32ee8d4fe57c03adedaddedbc99` | 17, +966/−11 | 5 source, 3 tests, 2 scripts, 4 documentation, 1 workflow, 1 configuration and 1 guidance path. |
+| [3FC #241](https://github.com/ajfisher/3fc/pull/241) at `fd306038cf733c37811771c110e4762761e89a6b` | `155b4d8ecc876cc8b060a217a3b3af9a14032003` | 7, +360/−66 | 4 source and 3 test paths, all under `api/`. |
+
+On 3FC #241, four requested source ranges resolved and three changed paths had no same-path links. GitHub reported eight successful checks and [cancelled check 117943310266](https://github.com/ajfisher/3fc/actions/runs/39217072926/job/117943310266). The cancelled check's execution remains unknown.
 
 The inspector makes no model calls or target writes. It reports observable review relationships; consequential-change assessment and human-effort measurement are [issue #18](https://github.com/ajfisher/wayline/issues/18).

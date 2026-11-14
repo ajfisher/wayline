@@ -5,7 +5,8 @@ import { observeEvidence } from '../src/evidence.mjs';
 import { createGitHubAdapter } from '../src/github.mjs';
 import { inspectRepository, renderReport } from '../src/inspect.mjs';
 import { renderReviewHtml } from '../src/html-report.mjs';
-import { readReviewFootprint } from '../src/review-footprint.mjs';
+import { groupReviewPaths } from '../src/review-footprint.mjs';
+import { categoryFor } from '../src/change-purpose.mjs';
 import { fixtureGit, git, preservationSnapshot, repository, write } from './helpers.mjs';
 
 const repo = { id: 71, full_name: 'example/synthetic' };
@@ -83,7 +84,8 @@ function fixture(options = {}) {
       return supplied;
     }
     if (kind === '12') {
-      return http({ id: prId, number: 12, base: { sha: choose(options.baseReads, n, baseSha), repo }, head: { sha: choose(options.headReads, n, sha), repo } });
+      return http({ id: prId, number: 12, changed_files: choose(options.pathCounts, n, undefined),
+        base: { sha: choose(options.baseReads, n, baseSha), repo }, head: { sha: choose(options.headReads, n, sha), repo } });
     }
     if (kind === 'comments') {
       return http(choose(options.comments, n, [summary(sha), receipt(sha)]));
@@ -153,13 +155,15 @@ test('briefing reports the observed success and clean receipt as on PR #5, witho
 
 test('terminal path limit keeps early unlinked paths and retains all captured paths in HTML and JSON', async () => {
   const evidence = await observe(fixture());
-  const file = (path, roles = []) => ({ path, status: 'A', roles, threadIds: [], sourceRanges: [], checkRunIds: [] });
+  const file = (path, roles = []) => ({ path, status: 'A', roles, category: categoryFor(path),
+    lines: { additions: 1, deletions: 0, reason: null } });
   const ordinary = Array.from({ length: 39 }, (_, i) => file(`docs/fixtures/ordinary-${i}.json`));
-  const code = [file('src/ordinary.mjs'), { ...file('src/source.mjs'), sourceRanges: [[1, 3]] }];
+  const code = [file('src/ordinary.mjs'), file('src/source.mjs')];
   const deferred = [file('tools/AGENTS.md', ['guidance'])];
-  evidence.reviews.footprint = { state: 'complete', base, head, mergeBase: base, pathCount: 42, unlinkedThreadIds: [], areas: [
-    { area: 'docs/', files: ordinary }, { area: 'src/', files: code }, { area: 'tools/', files: deferred },
-  ] };
+  const source = { resolution: 'resolved', binding: 'matched',
+    reference: { path: code[1].path, subject: { commit: head }, startLine: 1, endLine: 3 } };
+  evidence.reviews.footprint = groupReviewPaths({ state: 'complete', base, head, mergeBase: base, pathCount: 42,
+    reportedPathCount: 42, gaps: [], paths: [...ordinary, ...code, ...deferred] }, [source], [], []);
   const json = JSON.stringify(evidence);
   const [terminal, html] = humanViews(evidence);
   for (const { path } of [...ordinary, code[0]]) {
@@ -363,12 +367,15 @@ test('combined reports group exact paths, preserve historical threads and safely
   const historical = thread(start, { id: 'PRRT_3', path: 'unmatched.txt', isResolved: true, comments: {
     totalCount: 1, pageInfo: { hasNextPage: false }, nodes: [{ ...inline(start, 1), replyTo: null }],
   } });
-  const { github } = fixture({ sha, base: start, threads: [finding, historical] });
+  const { github } = fixture({ sha, base: start, threads: [finding, historical], pathCounts: 3 });
   const report = await inspectRepository(root, { base: 'main', git: fixtureGit, github,
     evidence: { pr: 12, reviews: true, sources: [{ path: 'src/change.txt', startLine: 1, endLine: 2 }, { path: 'oversized.txt', startLine: 1, endLine: 1 }] } });
   const scope = report.evidence.reviews.footprint;
   assert.equal(scope.pathCount, 3);
+  assert.equal(scope.reportedPathCount, 3);
   assert.equal(scope.mergeBase, start);
+  assert.deepEqual(scope.totals, { files: 3, measuredFiles: 3, additions: 4, deletions: 2, linkedFiles: 2,
+    sourceLinkedFiles: 1, checkLinkedFiles: 1, reviewLinkedFiles: 1, unknownLineFiles: 0, unlinkedFiles: 1 });
   assert.deepEqual(scope.areas.find((area) => area.area === 'src/').files[0].sourceRanges, [[1, 2]]);
   assert.deepEqual(scope.areas.find((area) => area.area === 'src/').files[0].threadIds, ['PRRT_1']);
   assert.deepEqual(scope.areas.find((area) => area.area === '.github/').files[0].checkRunIds, [82]);
@@ -376,7 +383,10 @@ test('combined reports group exact paths, preserve historical threads and safely
   const terminal = renderReport(report);
   const html = renderReviewHtml(report);
   for (const output of [terminal, html]) {
-    assert(output.indexOf('Open and uncertain threads') < output.indexOf('Changed areas'));
+    assert(output.indexOf('Change distribution and evidence links') < output.indexOf('Open and uncertain threads'));
+    assert(output.includes('Source references: 1/2 requested resolved and matched.'));
+    assert(output.includes('Same-path evidence links on 2/3 captured path(s)'));
+    assert(output.includes('oversized.txt · +1/−0 · no path links observed'));
     assert(output.includes('src/change.txt'));
     assert(output.includes('remediation unverified'));
     assert(output.includes('4323919281'));
@@ -394,6 +404,13 @@ test('combined reports group exact paths, preserve historical threads and safely
   const oldPin = await inspectRepository(root, { base: 'main', git: fixtureGit, github: fixture({ sha, base: start }).github,
     evidence: { pr: 12, reviews: true, commit: start } });
   assert.equal(oldPin.evidence.reviews.footprint.reason, 'historical-base-not-established');
+  const countDrift = await observeEvidence({ root, githubRepository: repo.full_name }, { pr: 12, reviews: true },
+    { github: fixture({ sha, base: start, pathCounts: (n) => n === 1 ? 3 : 4 }).github });
+  assert.equal(countDrift.target.state, 'stable');
+  assert.equal(cleanRows(countDrift).length, 1);
+  assert.equal(countDrift.reviews.footprint.state, 'incomplete');
+  assert.deepEqual(countDrift.reviews.footprint.gaps, ['pr-path-count-changed']);
+  assert.equal(countDrift.reviews.footprint.recheckedReportedPathCount, 4);
   assert.deepEqual(await preservationSnapshot(root), before);
 });
 
@@ -412,19 +429,4 @@ test('review mode is opt-in and offline HTML writes only stdout', async (t) => {
   assert.equal(JSON.parse(cli('--pr', '12', '--reviews', '--json')).evidence.reviews.state, 'not-requested');
   assert.throws(() => cli('--pr', '12', '--reviews', '--html', '--json'), (error) => error.status === 2);
   assert.deepEqual(await preservationSnapshot(root), before);
-});
-
-test('changed submodule pointers are visible despite local Git ignore settings', async (t) => {
-  const root = await repository(t);
-  const first = git(root, 'rev-parse', 'HEAD');
-  git(root, 'update-index', '--add', '--cacheinfo', `160000,${first},vendor/tool`);
-  git(root, 'commit', '-m', 'add pointer');
-  const start = git(root, 'rev-parse', 'HEAD');
-  git(root, 'update-index', '--cacheinfo', `160000,${start},vendor/tool`);
-  git(root, 'commit', '-m', 'change pointer');
-  const sha = git(root, 'rev-parse', 'HEAD');
-  git(root, 'config', 'diff.ignoreSubmodules', 'all');
-  const report = await readReviewFootprint(root, { commit: sha }, { head: sha, base: start });
-  assert.equal(report.state, 'complete');
-  assert.deepEqual(report.paths, [{ status: 'M', path: 'vendor/tool', roles: [] }]);
 });

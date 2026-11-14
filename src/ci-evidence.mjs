@@ -29,7 +29,8 @@ export async function readPullRequestTarget(github, repository, number) {
   if (headRepo !== baseRepo || headRepoId !== repoId) {
     return stop('unsupported', 'PR_HEAD_REPOSITORY_UNSUPPORTED');
   }
-  return { state: 'available', diagnostic: null, status: response.status,
+  const changedFiles = Number.isSafeInteger(pr.changed_files) && pr.changed_files >= 0 ? pr.changed_files : null;
+  return { state: 'available', diagnostic: null, status: response.status, changedFiles,
     snapshot: { id: pr.id, number: pr.number, repositoryId: repoId, base: pr.base.sha, head: pr.head.sha } };
 }
 
