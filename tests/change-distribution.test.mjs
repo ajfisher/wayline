@@ -112,6 +112,34 @@ for (const scenario of cases) {
   });
 }
 
+test('decision-record paths are policy and intent candidates alongside documentation and tests', async (t) => {
+  const root = await repository(t);
+  const base = git(root, 'rev-parse', 'HEAD');
+  const categories = {
+    'docs/decisions/0001-storage.md': 'policy-intent',
+    'packages/api/docs/architecture/decisions/0002-cache.md': 'policy-intent',
+    'decisions/0003-interface.md': 'policy-intent',
+    'architecture-decision-records/0004-deploy.md': 'policy-intent',
+    'docs/adr/0005-jobs.md': 'policy-intent',
+    'DECISIONS.md': 'policy-intent',
+    'docs/decisions-guide.md': 'documentation',
+    'docs/fixtures/decisions/example.md': 'tests',
+    'src/decisions/evaluate.mjs': 'source',
+  };
+  for (const path of Object.keys(categories)) {
+    await write(root, path, 'Example content\n');
+  }
+  const head = commit(root);
+  const footprint = groupReviewPaths(await read(root, base, head), [], [], []);
+  const files = footprint.areas.flatMap((area) => area.files);
+  assert.deepEqual(Object.fromEntries(files.map(({ path, category }) => [path, category])), categories);
+  const report = view(footprint);
+  for (const output of [renderReport(report), renderReviewHtml(report)]) {
+    assert(output.includes('Policy and intent candidates — 6 path(s) · +6/−0'));
+    assert(output.includes('docs/decisions/0001-storage.md'));
+  }
+});
+
 test('committed comparison retains special files and literal paths without executing diff, filter or submodule code', async (t) => {
   const unusual = ':(glob)*[x]\t\n<unsafe>\u001b.ts';
   const root = await repository(t, { 'deleted.txt': 'first\nsecond\n', 'src/plain.ts': 'before\n', 'src/mode.ts': 'unchanged\n',
