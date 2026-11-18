@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "wayline-14",
+  "repository": "ajfisher/wayline",
+  "referenceVersion": 1,
+  "intent": {
+    "url": "https://github.com/ajfisher/wayline/issues/14",
+    "id": 6326117625,
+    "title": "M1c: commit-bound source and CI observations",
+    "createdAt": "2026-11-11T10:04:52Z",
+    "updatedAt": "2026-11-11T10:04:52Z",
+    "lastEditedAt": null,
+    "visibleEdits": 0,
+    "observedOn": "2026-11-13",
+    "originalRevision": "unverified",
+    "bodySha256": "f5fb81234d88da7c59b4e488c5d8d708263652718278c4fc066769fa92b78d07"
+  },
+  "stack": ["pr-15", "pr-16"],
+  "merge": {
+    "commit": "b7dfd09588a46c472396a399bdda5a63e96cab5e",
+    "parents": ["4af06ef0f5cd0ad707f16a061721447f35f1a426", "348c2a2654de83362d75539e51aa348a071c502d"],
+    "tree": "735cfd0c8985b7f975b47d4eea3c9d3f53503867"
+  },
+  "comparisons": {
+    "pr-15": {
+      "pr": 15,
+      "base": "4af06ef0f5cd0ad707f16a061721447f35f1a426",
+      "head": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+      "changedPaths": [
+        "AGENTS.md",
+        "README.md",
+        "docs/implementation/m1c.md",
+        "docs/protocol/m1-profile.md",
+        "scripts/inspect.mjs",
+        "src/evidence.mjs",
+        "src/git.mjs",
+        "src/inspect.mjs",
+        "src/process.mjs",
+        "src/source-evidence.mjs",
+        "tests/source-evidence.test.mjs"
+      ]
+    },
+    "pr-16": {
+      "pr": 16,
+      "base": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+      "head": "348c2a2654de83362d75539e51aa348a071c502d",
+      "changedPaths": [
+        "README.md",
+        "docs/implementation/m1c.md",
+        "scripts/inspect.mjs",
+        "src/ci-evidence.mjs",
+        "src/evidence.mjs",
+        "src/github.mjs",
+        "src/inspect.mjs",
+        "tests/ci-evidence.test.mjs"
+      ]
+    },
+    "cumulative": {
+      "base": "4af06ef0f5cd0ad707f16a061721447f35f1a426",
+      "head": "348c2a2654de83362d75539e51aa348a071c502d",
+      "changedPaths": [
+        "AGENTS.md",
+        "README.md",
+        "docs/implementation/m1c.md",
+        "docs/protocol/m1-profile.md",
+        "scripts/inspect.mjs",
+        "src/ci-evidence.mjs",
+        "src/evidence.mjs",
+        "src/git.mjs",
+        "src/github.mjs",
+        "src/inspect.mjs",
+        "src/process.mjs",
+        "src/source-evidence.mjs",
+        "tests/ci-evidence.test.mjs",
+        "tests/source-evidence.test.mjs"
+      ]
+    }
+  }
+}
