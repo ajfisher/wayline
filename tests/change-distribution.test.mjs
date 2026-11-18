@@ -22,7 +22,7 @@ const cases = [
     ],
     totals: [22, 7439, 1],
     categories: { 'tests': [13, 7024, 0], 'documentation': [8, 412, 0], 'policy-intent': [1, 3, 1] },
-    summaries: ['Tests and fixtures — 13 path(s) · +7024/−0 (94% of additions) · 13 without links'],
+    summaries: ['Tests and fixtures — 13 files · +7024/−0 (94% of additions)'],
   },
   {
     name: 'Wayline PR #5', repository: 'ajfisher/wayline', number: 5,
@@ -37,8 +37,8 @@ const cases = [
     totals: [17, 966, 11],
     categories: { 'source': [5, 339, 0], 'tests': [3, 395, 0], 'scripts': [2, 125, 0], 'documentation': [4, 72, 7],
       'ci-infrastructure': [1, 19, 0], 'configuration': [1, 12, 0], 'policy-intent': [1, 4, 4] },
-    summaries: ['Application and library source — 5 path(s) · +339/−0', 'Scripts and tooling — 2 path(s) · +125/−0',
-      'Documentation — 4 path(s) · +72/−7', 'CI and infrastructure — 1 path(s) · +19/−0', 'Configuration — 1 path(s) · +12/−0'],
+    summaries: ['Application and library source — 5 files · +339/−0', 'Scripts and tooling — 2 files · +125/−0',
+      'Documentation — 4 files · +72/−7', 'CI and infrastructure — 1 file · +19/−0', 'Configuration — 1 file · +12/−0'],
   },
   {
     name: '3FC PR #241', repository: 'ajfisher/3fc', number: 241,
@@ -49,8 +49,8 @@ const cases = [
     ],
     totals: [7, 360, 66],
     categories: { source: [4, 128, 53], tests: [3, 232, 13] },
-    summaries: ['Application and library source — 4 path(s) · +128/−53', 'Tests and fixtures — 3 path(s) · +232/−13',
-      'CI checks observed: 9 (8 successful, 1 unknown execution). GitHub reported 1 cancelled.'],
+    summaries: ['Application and library source — 4 files · +128/−53', 'Tests and fixtures — 3 files · +232/−13',
+      'CI results: 9 checks observed (8 successful, 1 unknown execution). GitHub reported 1 cancelled.'],
   },
 ];
 
@@ -101,8 +101,11 @@ for (const scenario of cases) {
       for (const expected of scenario.summaries) {
         assert(output.includes(expected), expected);
       }
-      assert(output.indexOf('Change distribution') < output.indexOf('Review provenance'));
-      assert(output.includes(`0/${scenario.totals[0]} captured path(s)`));
+      assert(output.indexOf('Change summary') < output.indexOf('Review provenance'));
+      assert(output.includes('Selected file ranges: none requested.'));
+      assert(output.includes('Review comments are attached to 0 files in this listing.'));
+      assert(!output.includes('no path links observed'));
+      assert(!output.includes('without links'));
     }
     assert.equal(JSON.stringify(report), original);
     if (scenario.number === 241) {
@@ -135,7 +138,7 @@ test('decision-record paths are policy and intent candidates alongside documenta
   assert.deepEqual(Object.fromEntries(files.map(({ path, category }) => [path, category])), categories);
   const report = view(footprint);
   for (const output of [renderReport(report), renderReviewHtml(report)]) {
-    assert(output.includes('Policy and intent candidates — 6 path(s) · +6/−0'));
+    assert(output.includes('Policy and intent candidates — 6 files · +6/−0'));
     assert(output.includes('docs/decisions/0001-storage.md'));
   }
 });
@@ -266,8 +269,8 @@ test('the capture ceiling and unreadable path bytes expose a partial comparison'
   assert(footprint.paths.every(({ lines }) => lines.reason === 'path-inventory-incomplete'));
   const grouped = groupReviewPaths(footprint, [], [], []);
   const terminal = renderReport(view(grouped));
-  assert(terminal.includes('402 changed path(s) locally · line counts unknown for 400 · 2 uncaptured'));
-  assert(terminal.includes('360 path(s) omitted from terminal; listed in HTML/JSON.'));
+  assert(terminal.includes('402 changed files · line counts unknown for 400 · 2 files missing from this listing'));
+  assert(terminal.includes('360 files omitted from terminal; listed in HTML/JSON.'));
   assert.equal(grouped.totals.additions, null);
 });
 

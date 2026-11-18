@@ -33,6 +33,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}a{text-underlin
 <h1>Wayline review evidence</h1>
 <p>Read-only observations. No gate, behavioural acceptance or merge authority.</p>
 ${sections.join('\n')}
-<details><summary>Source, CI and repository inventory</summary><pre>${escape(details)}</pre></details>
+<details><summary>Selected file ranges, CI and repository inventory</summary><pre>${escape(details)}</pre></details>
 </main></body></html>`;
 }

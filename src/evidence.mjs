@@ -97,7 +97,8 @@ export function renderEvidence(evidence) {
       ? [`  PR base changed: initial ${target.initial.base} | rechecked ${target.current.base}`]
       : []),
     ...(target.diagnostic ? [`  ${target.diagnostic}${target.status ? ` (HTTP ${target.status})` : ''}`] : []),
-    'Source references (committed blobs):',
+    'Selected file ranges (committed files):',
+    'Files and line numbers explicitly selected when generating this report.',
     ...(sourceLines.length ? sourceLines : ['  None requested.']),
     'Source provenance describes local Git object verification; publication to GitHub is unverified.',
     'Source has no execution outcome.',

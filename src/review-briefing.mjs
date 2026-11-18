@@ -3,6 +3,7 @@ import { changeCategories } from './change-purpose.mjs';
 const row = (text, link = null) => ({ text, link });
 const show = (value) => value ?? 'unknown';
 const terminalPathLimit = 40;
+const fileCount = (count) => `${count} ${count === 1 ? 'file' : 'files'}`;
 
 function currencyCounts(records) {
   const current = records.filter((record) => record.freshness === 'current').length;
@@ -21,7 +22,7 @@ function ciCoverage({ state, refresh, observations }) {
     });
   const nonCurrent = observations.filter((check) => check.freshness !== 'current').length;
   const cancelled = observations.filter((check) => check.observed.conclusion === 'cancelled').length;
-  return `CI checks observed: ${observations.length} (${outcomes.join(', ')}).`
+  return `CI results: ${observations.length} ${observations.length === 1 ? 'check' : 'checks'} observed (${outcomes.join(', ')}).`
     + (cancelled ? ` GitHub reported ${cancelled} cancelled.` : '')
     + (nonCurrent ? ` ${nonCurrent} with stale or unknown currency.` : '')
     + (state !== 'complete' || refresh !== 'stable' ? ' Outcomes are partial; execution coverage is unknown.' : '');
@@ -73,13 +74,12 @@ function fileRow(file) {
   const { lines, roles, threadIds, sourceRanges, checkRunIds } = file;
   return row(`${file.status} ${file.path} · ${lines.reason ? `lines unknown (${lines.reason})` : `+${lines.additions}/−${lines.deletions}`}`
     + (roles.length ? ` [${roles.join(', ')}]` : '')
-    + (threadIds.length ? ` · same path threads ${threadIds.join(', ')}` : '')
-    + (sourceRanges.length ? ` · source lines ${sourceRanges.map(([start, end]) => `${start}–${end}`).join(', ')}` : '')
-    + (checkRunIds.length ? ` · workflow checks ${checkRunIds.join(', ')}` : '')
-    + (!threadIds.length && !sourceRanges.length && !checkRunIds.length ? ' · no path links observed' : ''));
+    + (threadIds.length ? ` · review comment threads ${threadIds.join(', ')}` : '')
+    + (sourceRanges.length ? ` · selected lines ${sourceRanges.map(([start, end]) => `${start}–${end}`).join(', ')}` : '')
+    + (checkRunIds.length ? ` · CI checks for this workflow: ${checkRunIds.join(', ')}` : ''));
 }
 
-function changeRows(footprint, sources, target) {
+function changeRows(footprint, sources, target, reviews) {
   const { totals, categories, state, mergeBase, pathCount, reportedPathCount, unsupportedPathCount } = footprint;
   const captured = totals.files;
   const truncated = pathCount === null || captured !== pathCount;
@@ -89,24 +89,28 @@ function changeRows(footprint, sources, target) {
   const unknownReasons = [...new Set(files.map((file) => file.lines.reason).filter(Boolean))];
   const rows = [
     row(pathCount === null
-      ? `Local change comparison ${state}; path count unknown.`
-      : `${pathCount} changed path(s) locally · ${lineScale(totals, partial)}`
-        + (truncated ? ` · ${pathCount - captured} uncaptured; their line counts are unknown` : '') + '.'),
-    row(`Path comparison ${state} · PR base ${show(footprint.base)} · local merge base ${show(mergeBase)} → selected head ${show(footprint.head)}.`
+      ? `Local change comparison ${state}; changed file count unknown.`
+      : `${pathCount} changed ${pathCount === 1 ? 'file' : 'files'} · ${lineScale(totals, partial)}`
+        + (truncated ? ` · ${fileCount(pathCount - captured)} missing from this listing; their line counts are unknown` : '') + '.'),
+    row(`File comparison ${state} · PR base ${show(footprint.base)} · local merge base ${show(mergeBase)} → selected head ${show(footprint.head)}.`
       + (target.state === 'stable' ? '' : ' The selected comparison is not confirmed current.')
       + ' Renames appear as a deletion and an addition.'),
     row(`GitHub PR file count: ${show(reportedPathCount)}`
       + (footprint.gaps.includes('pr-path-count-changed') ? ` initially, ${show(footprint.recheckedReportedPathCount)} at recheck` : '') + '.'
       + (footprint.gaps.length ? ` Comparison gaps: ${footprint.gaps.join(', ')}.` : '')
-      + (unsupportedPathCount ? ` ${unsupportedPathCount} path(s) could not be decoded as UTF-8.` : '')),
+      + (unsupportedPathCount ? ` ${unsupportedPathCount} file name(s) could not be decoded as UTF-8.` : '')),
     ...(unknownReasons.length ? [row(`Line measurement gaps: ${unknownReasons.join(', ')}.`)] : []),
     row(sources.length
-      ? `Source references: ${resolved}/${sources.length} requested resolved and matched.`
-      : 'Source references: none requested.'),
-    row(captured
-      ? `Same-path evidence links on ${totals.linkedFiles}/${captured} captured path(s) · paths with source references: ${totals.sourceLinkedFiles}, workflow checks: ${totals.checkLinkedFiles}, review threads of any currency: ${totals.reviewLinkedFiles} · ${totals.unlinkedFiles} without links.`
-      : 'No captured changed paths for path-link counts.'),
-    row('Volume and categories guide navigation. Path links show associations. Behavioural impact, evidence correspondence and remediation are unassessed.'),
+      ? `Selected file ranges: ${resolved} of ${sources.length} found at this commit.`
+      : 'Selected file ranges: none requested.'),
+    row('Selected file ranges are files and line numbers explicitly selected when generating this report.'),
+    ...(captured && sources.length ? [row(`Selected file ranges cover ${totals.sourceLinkedFiles} of the ${captured} ${truncated ? 'listed ' : ''}changed files.`)] : []),
+    ...(captured
+      ? [row(`Review comments are attached to ${fileCount(totals.reviewLinkedFiles)} in this listing.`
+        + (totals.reviewLinkedFiles ? ' Comments can refer to earlier commits.' : '')
+        + (reviews.state !== 'complete' || reviews.refresh !== 'stable' ? ' Some review comments may be missing or have changed.' : ''))]
+      : []),
+    row('File sizes and groups help you find changes. Whether those changes meet the requirements still needs assessment.'),
   ];
   // Keep the first 40 paths in the original area order, independent of
   // category, line counts and links. Render their category summaries first.
@@ -123,14 +127,14 @@ function changeRows(footprint, sources, target) {
     const share = totals.additions > 0 && category.additions > 0
       ? ` (${Math.round(100 * category.additions / totals.additions)}% of ${partial || totals.unknownLineFiles ? 'measured ' : ''}additions)`
       : '';
-    rows.push(row(`${label} — ${category.files} path(s) · ${lineScale(category, partial)}${share} · ${category.unlinkedFiles} without links`));
-    paths.push({ ...row(label), details, detailLabel: 'Changed paths', omitted });
+    rows.push(row(`${label} — ${fileCount(category.files)} · ${lineScale(category, partial)}${share}`));
+    paths.push({ ...row(label), details, detailLabel: 'Changed files', omitted });
   }
   if (footprint.unlinkedThreadIds.length) {
-    rows.push(row(`${footprint.unlinkedThreadIds.length} thread(s) have no captured path match. See their thread entries.`));
+    rows.push(row(`${footprint.unlinkedThreadIds.length} review comment thread(s) could not be matched to a file in this listing. See their review details below.`));
   }
-  return [{ title: 'Change distribution and evidence links', rows },
-    ...(paths.length ? [{ title: 'Changed paths by purpose', rows: paths }] : [])];
+  return [{ title: 'Change summary', rows },
+    ...(paths.length ? [{ title: 'Changed files by purpose', rows: paths }] : [])];
 }
 
 export function reviewBriefing({ subject, target, sources, reviews, checks }) {
@@ -162,7 +166,7 @@ export function reviewBriefing({ subject, target, sources, reviews, checks }) {
   ];
   return [
     { title: 'Review briefing', rows: attention },
-    ...changeRows(footprint, sources, target),
+    ...changeRows(footprint, sources, target, reviews),
     { title: 'Open and uncertain threads', rows: open.length
       ? open.map(threadRow)
       : [row(reviews.state === 'complete' && reviews.refresh === 'stable' && target.state === 'stable'
@@ -180,6 +184,6 @@ export function renderReviewBriefing(evidence) {
   const item = ({ text, link }, indent) => `${indent}${text}${link ? ` — ${link}` : ''}`;
   return reviewBriefing(evidence).flatMap(({ title, rows }) => [title, ...rows.flatMap((entry) => [item(entry, '  '),
     ...(entry.details ?? []).filter((detail) => detail.terminal !== false).map((detail) => item(detail, '    ')),
-    ...(entry.omitted ? [`    ${entry.omitted} path(s) omitted from terminal; listed in HTML/JSON.`] : []),
+    ...(entry.omitted ? [`    ${fileCount(entry.omitted)} omitted from terminal; listed in HTML/JSON.`] : []),
   ])]);
 }
