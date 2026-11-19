@@ -56,7 +56,7 @@ export async function observeEvidence(repository, request, { readSources = readS
     readSources(root, subject, locators),
     pr && initial.snapshot && subject.commit ? collectChecks(github, subject, initial.snapshot) : null,
     request.reviews && initial.snapshot && pr ? collectReviews(github, subject, initial.snapshot) : null,
-    request.reviews && pr ? readReviewFootprint(root, subject, initial.snapshot) : null,
+    request.reviews && pr ? readReviewFootprint(root, subject, initial.snapshot, { reportedPathCount: initial.changedFiles }) : null,
   ]);
   let rechecked = initial;
   if (!pr) {
@@ -73,7 +73,13 @@ export async function observeEvidence(repository, request, { readSources = readS
   }
   if (request.reviews && pr) {
     const result = finaliseReviews(reviews ?? unavailableReviews(initial.state, initial.diagnostic, initial.status), subject, target);
-    report.reviews = { ...result, footprint: groupReviewPaths(footprint, report.sources, result.threads, report.checks.observations) };
+    const countChanged = initial.snapshot && rechecked.snapshot && initial.changedFiles !== rechecked.changedFiles;
+    const scope = countChanged && footprint.state !== 'unavailable'
+      ? { ...footprint, state: 'incomplete', reason: footprint.reason ?? 'pr-path-count-changed',
+          gaps: [...footprint.gaps, 'pr-path-count-changed'] }
+      : footprint;
+    report.reviews = { ...result, footprint: groupReviewPaths({ ...scope, recheckedReportedPathCount: rechecked.changedFiles ?? null },
+      report.sources, result.threads, report.checks.observations) };
   }
   return report;
 }
@@ -91,7 +97,8 @@ export function renderEvidence(evidence) {
       ? [`  PR base changed: initial ${target.initial.base} | rechecked ${target.current.base}`]
       : []),
     ...(target.diagnostic ? [`  ${target.diagnostic}${target.status ? ` (HTTP ${target.status})` : ''}`] : []),
-    'Source references (committed blobs):',
+    'Selected file ranges (committed files):',
+    'Files and line numbers explicitly selected when generating this report.',
     ...(sourceLines.length ? sourceLines : ['  None requested.']),
     'Source provenance describes local Git object verification; publication to GitHub is unverified.',
     'Source has no execution outcome.',

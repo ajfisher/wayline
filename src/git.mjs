@@ -1,13 +1,18 @@
 import { runReadCommand } from './process.mjs';
 
-export function localGit(directory, run = runReadCommand) {
+export function localGit(directory, run = runReadCommand, { committedComparison = false } = {}) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
   env.GIT_OPTIONAL_LOCKS = '0';
   // Missing promisor objects must stay unavailable, including on Git versions
   // that don't honour GIT_NO_LAZY_FETCH. Never invoke a transport from a read.
   env.GIT_NO_LAZY_FETCH = '1';
   env.GIT_ALLOW_PROTOCOL = '';
-  return (args, options) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...args], { ...options, cwd: directory, env });
+  if (committedComparison) {
+    env.GIT_ATTR_NOSYSTEM = '1';
+    env.GIT_GRAFT_FILE = '/dev/null';
+  }
+  const config = committedComparison ? ['-c', 'advice.graftFileDeprecated=false'] : [];
+  return (args, options) => run('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', ...config, ...args], { ...options, cwd: directory, env });
 }
 
 export const isSha1 = (value) => typeof value === 'string' && value.length === 40 && /^[a-f0-9]{40}$/.test(value);

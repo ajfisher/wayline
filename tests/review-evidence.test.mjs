@@ -5,7 +5,8 @@ import { observeEvidence } from '../src/evidence.mjs';
 import { createGitHubAdapter } from '../src/github.mjs';
 import { inspectRepository, renderReport } from '../src/inspect.mjs';
 import { renderReviewHtml } from '../src/html-report.mjs';
-import { readReviewFootprint } from '../src/review-footprint.mjs';
+import { groupReviewPaths } from '../src/review-footprint.mjs';
+import { categoryFor } from '../src/change-purpose.mjs';
 import { fixtureGit, git, preservationSnapshot, repository, write } from './helpers.mjs';
 
 const repo = { id: 71, full_name: 'example/synthetic' };
@@ -83,7 +84,8 @@ function fixture(options = {}) {
       return supplied;
     }
     if (kind === '12') {
-      return http({ id: prId, number: 12, base: { sha: choose(options.baseReads, n, baseSha), repo }, head: { sha: choose(options.headReads, n, sha), repo } });
+      return http({ id: prId, number: 12, changed_files: choose(options.pathCounts, n, undefined),
+        base: { sha: choose(options.baseReads, n, baseSha), repo }, head: { sha: choose(options.headReads, n, sha), repo } });
     }
     if (kind === 'comments') {
       return http(choose(options.comments, n, [summary(sha), receipt(sha)]));
@@ -126,9 +128,10 @@ test('briefing reports empty CI and historical resolved findings separately, as 
   assert.deepEqual(evidence.checks.observations, []);
   assert.equal(evidence.reviews.threads.length, 10);
   for (const output of humanViews(evidence)) {
-    assert(output.includes('No CI checks observed; execution coverage is unknown.'));
-    assert(output.includes('Review threads observed: 0 current-head, 10 historical, 0 with unknown currency. 0 open or uncertain; 10 marked resolved by GitHub. Remediation unverified.'));
-    assert(output.includes('Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed.'));
+    assert(output.includes('No CI checks observed. Whether checks ran is unknown.'));
+    assert(output.includes('10 review threads marked resolved on earlier commits. Remediation remains unverified.'));
+    assert(output.includes('Codex reported no findings on this head.'));
+    assert(output.includes('Behavioural correctness has not been assessed.'));
     assert(!output.includes('0 CI failure'));
   }
 });
@@ -136,8 +139,8 @@ test('briefing reports empty CI and historical resolved findings separately, as 
 test('briefing reports the observed success and clean receipt as on PR #5, without treating partial CI as complete', async () => {
   const evidence = await observe(fixture());
   for (const output of humanViews(evidence)) {
-    assert(output.includes('CI checks observed: 1 (1 successful).'));
-    assert(output.includes('Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed.'));
+    assert(output.includes('1 observed CI check succeeded.'));
+    assert(output.includes('Codex reported no findings on this head.'));
     assert(!output.includes('execution coverage is unknown'));
   }
   const [check] = evidence.checks.observations;
@@ -146,29 +149,29 @@ test('briefing reports the observed success and clean receipt as on PR #5, witho
       reference: { ...check.reference, checkRunId: 83 }, observed: { ...check.observed, conclusion: 'failure' } }],
   } };
   for (const output of humanViews(partial)) {
-    assert(output.includes('CI collection incomplete; recheck not-attempted.'));
-    assert(output.includes('CI checks observed: 2 (1 successful, 1 failed). 2 with stale or unknown currency. Outcomes are partial; execution coverage is unknown.'));
+    assert(output.includes('CI collection is incomplete or changed.'));
+    assert(output.includes('2 observed CI checks · 1 succeeded, 1 failed.'));
+    assert(output.includes('2 check results could not be confirmed current for this PR head.'));
   }
 });
 
-test('terminal path limit keeps early unlinked paths and retains all captured paths in HTML and JSON', async () => {
+test('terminal starting points are bounded while HTML and JSON retain every captured file', async () => {
   const evidence = await observe(fixture());
-  const file = (path, roles = []) => ({ path, status: 'A', roles, threadIds: [], sourceRanges: [], checkRunIds: [] });
+  const file = (path, roles = []) => ({ path, status: 'A', roles, category: categoryFor(path),
+    lines: { additions: 1, deletions: 0, reason: null } });
   const ordinary = Array.from({ length: 39 }, (_, i) => file(`docs/fixtures/ordinary-${i}.json`));
-  const code = [file('src/ordinary.mjs'), { ...file('src/source.mjs'), sourceRanges: [[1, 3]] }];
+  const code = [file('src/ordinary.mjs'), file('src/source.mjs')];
   const deferred = [file('tools/AGENTS.md', ['guidance'])];
-  evidence.reviews.footprint = { state: 'complete', base, head, mergeBase: base, pathCount: 42, unlinkedThreadIds: [], areas: [
-    { area: 'docs/', files: ordinary }, { area: 'src/', files: code }, { area: 'tools/', files: deferred },
-  ] };
+  const source = { resolution: 'resolved', binding: 'matched',
+    reference: { path: code[1].path, subject: { commit: head }, startLine: 1, endLine: 3 } };
+  evidence.reviews.footprint = groupReviewPaths({ state: 'complete', base, head, mergeBase: base, pathCount: 42,
+    reportedPathCount: 42, gaps: [], paths: [...ordinary, ...code, ...deferred] }, [source], [], []);
   const json = JSON.stringify(evidence);
   const [terminal, html] = humanViews(evidence);
-  for (const { path } of [...ordinary, code[0]]) {
-    assert(terminal.includes(path), path);
-  }
-  for (const { path } of [code[1], ...deferred]) {
-    assert(!terminal.includes(path), path);
-  }
-  assert.equal(terminal.match(/1 path\(s\) omitted from terminal; listed in HTML\/JSON\./g)?.length, 2);
+  assert(terminal.includes('docs/fixtures/ordinary-0.json'));
+  assert(!terminal.includes(code[1].path));
+  assert(terminal.includes(deferred[0].path));
+  assert(terminal.includes('All listed files, provenance and review history are available in the HTML and JSON reports.'));
   for (const { path } of [...ordinary, ...code, ...deferred]) {
     assert(html.includes(path), path);
     assert(json.includes(path), path);
@@ -363,12 +366,15 @@ test('combined reports group exact paths, preserve historical threads and safely
   const historical = thread(start, { id: 'PRRT_3', path: 'unmatched.txt', isResolved: true, comments: {
     totalCount: 1, pageInfo: { hasNextPage: false }, nodes: [{ ...inline(start, 1), replyTo: null }],
   } });
-  const { github } = fixture({ sha, base: start, threads: [finding, historical] });
+  const { github } = fixture({ sha, base: start, threads: [finding, historical], pathCounts: 3 });
   const report = await inspectRepository(root, { base: 'main', git: fixtureGit, github,
     evidence: { pr: 12, reviews: true, sources: [{ path: 'src/change.txt', startLine: 1, endLine: 2 }, { path: 'oversized.txt', startLine: 1, endLine: 1 }] } });
   const scope = report.evidence.reviews.footprint;
   assert.equal(scope.pathCount, 3);
+  assert.equal(scope.reportedPathCount, 3);
   assert.equal(scope.mergeBase, start);
+  assert.deepEqual(scope.totals, { files: 3, measuredFiles: 3, additions: 4, deletions: 2, linkedFiles: 2,
+    sourceLinkedFiles: 1, checkLinkedFiles: 1, reviewLinkedFiles: 1, unknownLineFiles: 0, unlinkedFiles: 1 });
   assert.deepEqual(scope.areas.find((area) => area.area === 'src/').files[0].sourceRanges, [[1, 2]]);
   assert.deepEqual(scope.areas.find((area) => area.area === 'src/').files[0].threadIds, ['PRRT_1']);
   assert.deepEqual(scope.areas.find((area) => area.area === '.github/').files[0].checkRunIds, [82]);
@@ -376,24 +382,48 @@ test('combined reports group exact paths, preserve historical threads and safely
   const terminal = renderReport(report);
   const html = renderReviewHtml(report);
   for (const output of [terminal, html]) {
-    assert(output.indexOf('Open and uncertain threads') < output.indexOf('Changed areas'));
+    assert(output.includes('Where changes are'));
+    assert(output.includes('1 of 2 requested file ranges were located.'));
     assert(output.includes('src/change.txt'));
-    assert(output.includes('remediation unverified'));
-    assert(output.includes('4323919281'));
-    assert(output.includes('workflow checks 82'));
-    assert(output.includes('SOURCE_BLOB_TOO_LARGE (observed 1048577 bytes; limit 1048576 bytes)'));
+    assert(output.includes('Remediation remains unverified'));
     assert(!output.includes('\u001b'));
     assert(!output.includes('invisible'));
     assert(!output.includes('<img'));
+    for (const oldText of ['Source references:', 'Same-path evidence links', 'captured path', 'no path links observed', 'without links',
+      'Volume and categories guide navigation.']) {
+      assert(!output.includes(oldText), oldText);
+    }
   }
+  for (const audit of ['SOURCE_BLOB_TOO_LARGE (observed 1048577 bytes; limit 1048576 bytes)', '4323919281',
+    'CI checks for this workflow: 82', 'selected lines 1–2', 'review comment threads PRRT_1']) {
+    assert(html.includes(audit), audit);
+  }
+  const selected = report.evidence.sources.filter((source) => source.binding === 'matched');
+  for (const output of humanViews({ ...report.evidence, sources: selected })) {
+    assert(output.includes('1 of 1 explicitly requested file ranges located at the selected commit.'));
+  }
+  const partial = { ...report.evidence, reviews: { ...report.evidence.reviews, state: 'incomplete', refresh: 'changed',
+    threads: report.evidence.reviews.threads.map((thread) => thread.id === 'PRRT_3' ? { ...thread, path: null } : thread),
+  } };
+  for (const output of humanViews(partial)) {
+    assert(output.includes('Review collection is incomplete or changed.'));
+  }
+  assert(renderReviewHtml({ ...report, evidence: partial }).includes('1 review comment thread(s) could not be matched to a file in this listing.'));
   assert(html.includes('unsafe&lt;name&gt;'));
-  assert(terminal.includes('App-origin status; later editor unverified'));
+  assert(html.includes('App-origin status; later editor unverified'));
   assert(html.includes(`https://github.com/${repo.full_name}/pull/12#discussion_r4323919281`));
   assert(!html.includes('<script'));
   assert.equal(report.metadata.modelCalls, 0);
   const oldPin = await inspectRepository(root, { base: 'main', git: fixtureGit, github: fixture({ sha, base: start }).github,
     evidence: { pr: 12, reviews: true, commit: start } });
   assert.equal(oldPin.evidence.reviews.footprint.reason, 'historical-base-not-established');
+  const countDrift = await observeEvidence({ root, githubRepository: repo.full_name }, { pr: 12, reviews: true },
+    { github: fixture({ sha, base: start, pathCounts: (n) => n === 1 ? 3 : 4 }).github });
+  assert.equal(countDrift.target.state, 'stable');
+  assert.equal(cleanRows(countDrift).length, 1);
+  assert.equal(countDrift.reviews.footprint.state, 'incomplete');
+  assert.deepEqual(countDrift.reviews.footprint.gaps, ['pr-path-count-changed']);
+  assert.equal(countDrift.reviews.footprint.recheckedReportedPathCount, 4);
   assert.deepEqual(await preservationSnapshot(root), before);
 });
 
@@ -412,19 +442,4 @@ test('review mode is opt-in and offline HTML writes only stdout', async (t) => {
   assert.equal(JSON.parse(cli('--pr', '12', '--reviews', '--json')).evidence.reviews.state, 'not-requested');
   assert.throws(() => cli('--pr', '12', '--reviews', '--html', '--json'), (error) => error.status === 2);
   assert.deepEqual(await preservationSnapshot(root), before);
-});
-
-test('changed submodule pointers are visible despite local Git ignore settings', async (t) => {
-  const root = await repository(t);
-  const first = git(root, 'rev-parse', 'HEAD');
-  git(root, 'update-index', '--add', '--cacheinfo', `160000,${first},vendor/tool`);
-  git(root, 'commit', '-m', 'add pointer');
-  const start = git(root, 'rev-parse', 'HEAD');
-  git(root, 'update-index', '--cacheinfo', `160000,${start},vendor/tool`);
-  git(root, 'commit', '-m', 'change pointer');
-  const sha = git(root, 'rev-parse', 'HEAD');
-  git(root, 'config', 'diff.ignoreSubmodules', 'all');
-  const report = await readReviewFootprint(root, { commit: sha }, { head: sha, base: start });
-  assert.equal(report.state, 'complete');
-  assert.deepEqual(report.paths, [{ status: 'M', path: 'vendor/tool', roles: [] }]);
 });

@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { collectRepository } from './capture.mjs';
 import { observeEvidence, renderEvidence } from './evidence.mjs';
-import { renderReviewBriefing } from './review-briefing.mjs';
+import { renderOverview } from './review-overview.mjs';
 
 export async function inspectRepository(directory, options) {
   const started = performance.now();
@@ -15,13 +15,17 @@ export async function inspectRepository(directory, options) {
 }
 
 export function renderReport({ inspection, evidence }) {
+  const safe = (lines) => lines.map((line) => line.replace(/[\p{Cc}\p{Cf}]/gu,
+    (character) => `\\u{${character.codePointAt(0).toString(16)}}`)).join('\n');
+  if (evidence?.reviews) {
+    return safe(renderOverview(evidence, inspection.diagnostics));
+  }
   const repo = inspection.repository;
   const scriptEntries = inspection.inventory.filter((entry) => entry.scriptNames?.length);
   const lines = [
     evidence
       ? 'Wayline — read-only repository and evidence inspection (not a gate assessment)'
       : 'Wayline M1a — read-only repository inspection (not a gate assessment)',
-    ...(evidence?.reviews ? renderReviewBriefing(evidence) : []),
     `Repository: ${repo?.githubRepository ?? 'unknown'} | HEAD: ${repo?.head ?? 'unknown'}`,
     `Branch: ${repo?.branch ?? 'detached/unknown'} | base: ${repo?.base.commit ?? 'unknown'} | dirty: ${repo?.dirty ?? 'unknown'}`,
     evidence ? `GitHub metadata access (inventory probe): ${inspection.github.state}` : `GitHub metadata access: ${inspection.github.state}; checks/reviews/settings: unknown`,
@@ -39,5 +43,5 @@ export function renderReport({ inspection, evidence }) {
     ...(evidence ? renderEvidence(evidence) : []),
   ];
   // Repository paths/content are untrusted even in terminal output.
-  return lines.map((line) => line.replace(/[\p{Cc}\p{Cf}]/gu, (character) => `\\u{${character.codePointAt(0).toString(16)}}`)).join('\n');
+  return safe(lines);
 }
