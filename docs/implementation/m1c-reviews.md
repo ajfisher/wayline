@@ -12,7 +12,13 @@ Use `--commit` with a full SHA to pin the selected subject. The report distingui
 
 ## What to inspect
 
-Start with change distribution, evidence collection gaps and open threads. An empty CI collection leaves execution coverage unknown. A provider-reported cancellation remains visible alongside the execution assessment. Review completion, actor provenance, SHA currency, findings and behavioural correspondence are separate. A formal `COMMENTED` review is commentary. `APPROVED` records a GitHub action. A different actor account does not establish independence beyond that identity. Dismissed or edited formal reviews are retained without a current assertion. Thread resolution records GitHub state and, where available, the resolver. Remediation remains unverified. Original and remapped anchors and parent review commits are distinct.
+The overview leads with change size and purpose distribution, then offers starting files ordered by measured additions plus deletions, with filename ordering breaking ties. It shows four starting files on desktop and two on phones, with an explicit link to the complete listing. A separate list of up to three policy and configuration touchpoints keeps small control changes discoverable. Every purpose category appears, including those with unknown line measurements.
+
+Observed CI and reviews sit alongside the distribution on desktop and follow the short starting list on phones. An empty CI collection leaves execution coverage unknown. A provider-reported cancellation remains visible alongside the execution assessment. Collection gaps and an unconfirmed current head are exposed before positive observations. The overview states that behavioural correctness remains unassessed.
+
+The complete file listing, technical evidence and repository inventory are expandable HTML sections. File links open committed content at the selected head, or the local merge base for deletions. The original PR and its live diff are separate navigation links. The terminal provides the concise overview. JSON retains the complete structured observations.
+
+The detailed evidence retains review completion, actor provenance, commit currency, findings and behavioural correspondence. A formal `COMMENTED` review is commentary. `APPROVED` records a GitHub action. A different actor account does not establish independence beyond that identity. Dismissed or edited formal reviews are retained without a current assertion. Thread resolution records GitHub state and, where available, the resolver. Remediation remains unverified. Original and remapped anchors and parent review commits are distinct.
 
 ### Change summary
 
@@ -24,9 +30,9 @@ The summary shows measured additions and deletions and how many captured paths h
 
 Each Git command retains the existing five-second and 2 MiB combined-output bounds. The line pass preflights at most 400 paths, with a 2 MiB limit per eligible blob and 32 MiB across selected blob pairs. External diff commands, text conversion, filters and network fetches are disabled or avoided for the comparison. The inspector keeps the local path inventory if the line pass fails.
 
-Selected file ranges are files and line numbers explicitly selected when generating the report. The summary shows how many were found at the selected commit and how many changed files they refer to. Review comments attached to changed files are counted separately, including comments from earlier commits. CI results appear in the briefing. Selected ranges, review comments and CI checks for a changed workflow are shown beside the relevant files. File sizes and groups help you find changes. Whether those changes meet the requirements still needs assessment.
+Selected file ranges are files and line numbers explicitly selected when generating the report. A separate disclosure shows how many requested ranges were located at the selected commit. Their relevance to the intended behaviour remains unassessed. The detailed evidence keeps source requests, review comments and CI checks for workflow definitions distinct.
 
-The terminal lists the first 40 changed files from the original area order and shows each category's omitted count. HTML and JSON retain every listed file. JSON keeps `evidence.reviews.footprint.areas` as the file inventory, including the existing association counts and category totals.
+HTML and JSON retain every listed file, including unmeasured and unclassified files. JSON keeps `evidence.reviews.footprint.areas` as the file inventory, including the existing association counts and category totals. The overview is a pure projection of those observations and adds no collection or execution authority.
 
 ## Provenance and bounds
 

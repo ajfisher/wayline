@@ -32,7 +32,7 @@ Use `--offline` to make no network request. The inspector never runs target test
 
 Add `--source path:start[-end]` for committed ranges, `--pr NUMBER` for GitHub CI checks on a PR head, and optionally `--commit <full-sha>` to pin the subject. The human report and `--json` distinguish what resolved, what ran, and what is current. See the [real Wayline PR example](docs/implementation/m1c.md#real-wayline-example).
 
-Add `--reviews` with `--pr` to see change distribution by file purpose, evidence links and review provenance. `--html` emits a self-contained report to stdout, for example `node scripts/inspect.mjs . --pr 5 --reviews --html > /tmp/wayline-review.html`. Line measurement uses Git 2.41+. See [review observations and examples](docs/implementation/m1c-reviews.md).
+Add `--reviews` with `--pr` for a review overview with change distribution, starting files, observed checks and reviews, and explicit unknowns. `--html` emits a responsive, self-contained report with expandable complete file listings and evidence history, for example `node scripts/inspect.mjs . --pr 5 --reviews --html > /tmp/wayline-review.html`. Line measurement uses Git 2.41+. See [review observations and examples](docs/implementation/m1c-reviews.md).
 
 ## Development checks
 

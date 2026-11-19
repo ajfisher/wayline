@@ -128,9 +128,10 @@ test('briefing reports empty CI and historical resolved findings separately, as 
   assert.deepEqual(evidence.checks.observations, []);
   assert.equal(evidence.reviews.threads.length, 10);
   for (const output of humanViews(evidence)) {
-    assert(output.includes('No CI checks observed; execution coverage is unknown.'));
-    assert(output.includes('Review threads observed: 0 current-head, 10 historical, 0 with unknown currency. 0 open or uncertain; 10 marked resolved by GitHub. Remediation unverified.'));
-    assert(output.includes('Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed.'));
+    assert(output.includes('No CI checks observed. Whether checks ran is unknown.'));
+    assert(output.includes('10 review threads marked resolved on earlier commits. Remediation remains unverified.'));
+    assert(output.includes('Codex reported no findings on this head.'));
+    assert(output.includes('Behavioural correctness has not been assessed.'));
     assert(!output.includes('0 CI failure'));
   }
 });
@@ -138,8 +139,8 @@ test('briefing reports empty CI and historical resolved findings separately, as 
 test('briefing reports the observed success and clean receipt as on PR #5, without treating partial CI as complete', async () => {
   const evidence = await observe(fixture());
   for (const output of humanViews(evidence)) {
-    assert(output.includes('CI results: 1 check observed (1 successful).'));
-    assert(output.includes('Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed.'));
+    assert(output.includes('1 observed CI check succeeded.'));
+    assert(output.includes('Codex reported no findings on this head.'));
     assert(!output.includes('execution coverage is unknown'));
   }
   const [check] = evidence.checks.observations;
@@ -148,12 +149,13 @@ test('briefing reports the observed success and clean receipt as on PR #5, witho
       reference: { ...check.reference, checkRunId: 83 }, observed: { ...check.observed, conclusion: 'failure' } }],
   } };
   for (const output of humanViews(partial)) {
-    assert(output.includes('CI collection incomplete; recheck not-attempted.'));
-    assert(output.includes('CI results: 2 checks observed (1 successful, 1 failed). 2 with stale or unknown currency. Outcomes are partial; execution coverage is unknown.'));
+    assert(output.includes('CI collection is incomplete or changed.'));
+    assert(output.includes('2 observed CI checks · 1 succeeded, 1 failed.'));
+    assert(output.includes('2 check results could not be confirmed current for this PR head.'));
   }
 });
 
-test('terminal path limit keeps early unlinked paths and retains all captured paths in HTML and JSON', async () => {
+test('terminal starting points are bounded while HTML and JSON retain every captured file', async () => {
   const evidence = await observe(fixture());
   const file = (path, roles = []) => ({ path, status: 'A', roles, category: categoryFor(path),
     lines: { additions: 1, deletions: 0, reason: null } });
@@ -166,13 +168,10 @@ test('terminal path limit keeps early unlinked paths and retains all captured pa
     reportedPathCount: 42, gaps: [], paths: [...ordinary, ...code, ...deferred] }, [source], [], []);
   const json = JSON.stringify(evidence);
   const [terminal, html] = humanViews(evidence);
-  for (const { path } of [...ordinary, code[0]]) {
-    assert(terminal.includes(path), path);
-  }
-  for (const { path } of [code[1], ...deferred]) {
-    assert(!terminal.includes(path), path);
-  }
-  assert.equal(terminal.match(/1 file omitted from terminal; listed in HTML\/JSON\./g)?.length, 2);
+  assert(terminal.includes('docs/fixtures/ordinary-0.json'));
+  assert(!terminal.includes(code[1].path));
+  assert(terminal.includes(deferred[0].path));
+  assert(terminal.includes('All listed files, provenance and review history are available in the HTML and JSON reports.'));
   for (const { path } of [...ordinary, ...code, ...deferred]) {
     assert(html.includes(path), path);
     assert(json.includes(path), path);
@@ -383,20 +382,10 @@ test('combined reports group exact paths, preserve historical threads and safely
   const terminal = renderReport(report);
   const html = renderReviewHtml(report);
   for (const output of [terminal, html]) {
-    assert(output.indexOf('Change summary') < output.indexOf('Open and uncertain threads'));
-    assert(output.includes('Selected file ranges: 1 of 2 found at this commit.'));
-    assert(output.includes('Selected file ranges are files and line numbers explicitly selected when generating this report.'));
-    assert(output.includes('Selected file ranges cover 1 of the 3 changed files.'));
-    assert(output.includes('Review comments are attached to 1 file in this listing.'));
-    assert(output.includes('Changed files by purpose'));
-    assert(output.includes('oversized.txt · +1/−0'));
+    assert(output.includes('Where changes are'));
+    assert(output.includes('1 of 2 requested file ranges were located.'));
     assert(output.includes('src/change.txt'));
-    assert(output.includes('remediation unverified'));
-    assert(output.includes('4323919281'));
-    assert(output.includes('CI checks for this workflow: 82'));
-    assert(output.includes('selected lines 1–2'));
-    assert(output.includes('review comment threads PRRT_1'));
-    assert(output.includes('SOURCE_BLOB_TOO_LARGE (observed 1048577 bytes; limit 1048576 bytes)'));
+    assert(output.includes('Remediation remains unverified'));
     assert(!output.includes('\u001b'));
     assert(!output.includes('invisible'));
     assert(!output.includes('<img'));
@@ -405,19 +394,23 @@ test('combined reports group exact paths, preserve historical threads and safely
       assert(!output.includes(oldText), oldText);
     }
   }
+  for (const audit of ['SOURCE_BLOB_TOO_LARGE (observed 1048577 bytes; limit 1048576 bytes)', '4323919281',
+    'CI checks for this workflow: 82', 'selected lines 1–2', 'review comment threads PRRT_1']) {
+    assert(html.includes(audit), audit);
+  }
   const selected = report.evidence.sources.filter((source) => source.binding === 'matched');
   for (const output of humanViews({ ...report.evidence, sources: selected })) {
-    assert(output.includes('Selected file ranges: 1 of 1 found at this commit.'));
+    assert(output.includes('1 of 1 explicitly requested file ranges located at the selected commit.'));
   }
   const partial = { ...report.evidence, reviews: { ...report.evidence.reviews, state: 'incomplete', refresh: 'changed',
     threads: report.evidence.reviews.threads.map((thread) => thread.id === 'PRRT_3' ? { ...thread, path: null } : thread),
   } };
   for (const output of humanViews(partial)) {
-    assert(output.includes('Some review comments may be missing or have changed.'));
-    assert(output.includes('1 review comment thread(s) could not be matched to a file in this listing.'));
+    assert(output.includes('Review collection is incomplete or changed.'));
   }
+  assert(renderReviewHtml({ ...report, evidence: partial }).includes('1 review comment thread(s) could not be matched to a file in this listing.'));
   assert(html.includes('unsafe&lt;name&gt;'));
-  assert(terminal.includes('App-origin status; later editor unverified'));
+  assert(html.includes('App-origin status; later editor unverified'));
   assert(html.includes(`https://github.com/${repo.full_name}/pull/12#discussion_r4323919281`));
   assert(!html.includes('<script'));
   assert.equal(report.metadata.modelCalls, 0);
