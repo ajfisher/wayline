@@ -4,6 +4,8 @@
 
 ## Frozen first case
 
+The [PR #15 assessment experiment](wayline-14/pr-15/README.md) has replay instructions and a separately frozen candidate. Complete the private reference pass before viewing the candidate or report.
+
 The [manifest](wayline-14/case.json) records the exact observed [issue #14 body](wayline-14/intent.md), its SHA-256, the title and GitHub identity. REST returned the same creation and update timestamps. GraphQL returned no visible edits and no last-edited time on 13 November 2026 UTC. GitHub exposes no immutable original issue revision or complete audit of unavailable edits. Treat the frozen body as the observed revision. There were no issue comments at capture. The implementation baseline is the merged M1b tree from #12. The issue did not name a base SHA. The #12 merge before issue creation, the recorded #15 base and its first parent independently place it at the same commit. Keep the manifest and intent bytes unchanged. The intent snapshot has no trailing newline, matching the API response. [Issue #14](https://github.com/ajfisher/wayline/issues/14), [M1b baseline](https://github.com/ajfisher/wayline/commit/4af06ef0f5cd0ad707f16a061721447f35f1a426).
 
 | Comparison | Base | Head | Changed paths |
@@ -82,7 +84,7 @@ Read these results together:
 - **Inventions and disagreements.** Report the count of reviewed inventions alongside the number of submitted rows, pending and uncertain claims, and unique matched labels. The row count describes review workload. Repeated claims can increase it without improving accuracy. `valid-unlabelled` exposes reference omissions for discussion. A category disagreement preserves both categories alongside the human match. Redundant candidates remain visible in the claims.
 - **Source and coverage gaps.** Each source includes its Git resolution and independent correspondence. The source-issue counts use candidate claims as the denominator and can overlap. Mechanically unsupported, unavailable, missing citations and unjudged relevance are visible separately. A verified range proves where the text is. The path inventory is replayed before counting declared coverage, and shows unclassified, omitted and unreported paths.
 
-Synthetic tests exercise the scoring and replay checks. The historical replay test also verifies the real pins in a full local clone. Shallow CI checks the manifest and synthetic cases offline. Actual identification, correspondence and human effort on #14 can be measured once AJ has approved a blind reference and a separate #27 candidate has been supplied and challenged.
+Synthetic tests exercise the scoring and replay checks. The test job checks out full history to verify the real pins and replay the frozen PR #15 report offline. The independent measurement of identification, correspondence and human effort requires AJ’s approved blind reference and adjudication.
 
 ## Optional effort note
 

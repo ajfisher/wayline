@@ -75,7 +75,7 @@ test('binds the frozen #14 intent and empty worksheet to the ordered comparison 
 
 test('replays the #14 PR inventories and cumulative merge from local Git history', async (t) => {
   if (git('.', 'rev-parse', '--is-shallow-repository') === 'true') {
-    t.skip('The frozen commits need full history. CI uses a shallow checkout.');
+    t.skip('The frozen commits need full history.');
     return;
   }
   const { comparisons, merge } = JSON.parse(await readFile(join(pinnedCase, 'case.json')));

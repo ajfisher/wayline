@@ -23,6 +23,35 @@ export async function readSourceHead(root, { run } = {}) {
   return isSha1(head) ? head : null;
 }
 
+// Callers establish regular-file tree membership before reading an object.
+export async function readTextBlob(git, blob, limitBytes = maxBlobBytes) {
+  const size = await git(['--no-replace-objects', 'cat-file', '-s', blob]);
+  const bytes = Number(size.stdout);
+  if (!size.ok || !/^\d+\n$/.test(size.stdout) || !Number.isSafeInteger(bytes)) {
+    return { diagnostic: 'SOURCE_BLOB_UNAVAILABLE', resolution: 'unavailable' };
+  }
+  if (bytes > limitBytes) {
+    return { diagnostic: 'SOURCE_BLOB_TOO_LARGE', validation: 'unsupported', blobSize: { bytes, limitBytes } };
+  }
+  const content = await git(['--no-replace-objects', 'cat-file', 'blob', blob], { rawOutput: true });
+  if (!content.ok || content.stdout.length !== bytes) {
+    return { diagnostic: 'SOURCE_BLOB_UNAVAILABLE', resolution: 'unavailable' };
+  }
+  if (createHash('sha1').update(`blob ${bytes}\0`).update(content.stdout).digest('hex') !== blob) {
+    return { diagnostic: 'SOURCE_BLOB_MISMATCHED', resolution: 'unavailable', binding: 'mismatched' };
+  }
+  let text;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(content.stdout);
+  } catch {
+    return { diagnostic: 'SOURCE_NOT_UTF8_TEXT', validation: 'unsupported' };
+  }
+  if (text.includes('\0')) {
+    return { diagnostic: 'SOURCE_NOT_UTF8_TEXT', validation: 'unsupported' };
+  }
+  return { text };
+}
+
 export async function readSourceReferences(root, subject, locators, { run } = {}) {
   const git = localGit(root, run);
   const commit = subject.commit;
@@ -64,30 +93,11 @@ export async function readSourceReferences(root, subject, locators, { run } = {}
     if (kind !== 'blob' || !['100644', '100755'].includes(mode)) {
       return stop('SOURCE_NOT_REGULAR_FILE', { validation: 'unsupported' });
     }
-    const size = await git(['--no-replace-objects', 'cat-file', '-s', blob]);
-    const bytes = Number(size.stdout);
-    if (!size.ok || !/^\d+\n$/.test(size.stdout) || !Number.isSafeInteger(bytes)) {
-      return stop('SOURCE_BLOB_UNAVAILABLE', { resolution: 'unavailable' });
+    const content = await readTextBlob(git, blob);
+    if (content.diagnostic) {
+      return { ...result, ...content };
     }
-    if (bytes > maxBlobBytes) {
-      return stop('SOURCE_BLOB_TOO_LARGE', { validation: 'unsupported', blobSize: { bytes, limitBytes: maxBlobBytes } });
-    }
-    const content = await git(['--no-replace-objects', 'cat-file', 'blob', blob], { rawOutput: true });
-    if (!content.ok || content.stdout.length !== bytes) {
-      return stop('SOURCE_BLOB_UNAVAILABLE', { resolution: 'unavailable' });
-    }
-    if (createHash('sha1').update(`blob ${bytes}\0`).update(content.stdout).digest('hex') !== blob) {
-      return stop('SOURCE_BLOB_MISMATCHED', { resolution: 'unavailable', binding: 'mismatched' });
-    }
-    let text;
-    try {
-      text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(content.stdout);
-    } catch {
-      return stop('SOURCE_NOT_UTF8_TEXT', { validation: 'unsupported' });
-    }
-    if (text.includes('\0')) {
-      return stop('SOURCE_NOT_UTF8_TEXT', { validation: 'unsupported' });
-    }
+    const { text } = content;
     let lineCount = Number(text.length > 0 && !text.endsWith('\n'));
     for (let newline = text.indexOf('\n'); newline !== -1; newline = text.indexOf('\n', newline + 1)) {
       lineCount++;

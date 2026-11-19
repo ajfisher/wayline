@@ -78,4 +78,4 @@ Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in o
 
 ## Status
 
-M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1c adds read-only [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The consequential-change experiment and M1d remain separate. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
+M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1c adds read-only [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The opt-in consequential-change experiment assesses frozen PR #15 against its original goal. M1d remains separate. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here. [Assessment and blind evaluation instructions](docs/evaluation/wayline-14/pr-15/README.md)

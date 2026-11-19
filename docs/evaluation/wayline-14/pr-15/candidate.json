@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "caseSha256": "74c21ace7b8869cf3a802f44290b74068820f82de19f104d7002db29b1804bf2",
+  "contextSha256": "e2d1a69a16d06fd661c0207153340f16b7bc05a5afdc52faafb19c4c39eb7990",
+  "comparison": "pr-15",
+  "head": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+  "changes": [
+    {
+      "id": "milestone-scope",
+      "kind": "authority",
+      "title": "Operating instructions move the current task to M1c",
+      "consequence": "Future work is directed toward read-only source and CI observations while review evidence, demonstration and apply remain separate.",
+      "intentLines": [1, 6],
+      "intentRelation": "Restates the slice and its authority boundaries.",
+      "sources": [
+        {
+          "commit": "4af06ef0f5cd0ad707f16a061721447f35f1a426",
+          "path": "AGENTS.md",
+          "startLine": 29,
+          "endLine": 29
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "AGENTS.md",
+          "startLine": 29,
+          "endLine": 29
+        }
+      ],
+      "uncertainty": "The policy statement does not establish what the implementation delivers.",
+      "question": null
+    },
+    {
+      "id": "source-opt-in",
+      "kind": "contract",
+      "title": "Inspector accepts explicit source ranges and an optional commit",
+      "consequence": "Users can request up to eight source observations and pin one full SHA; invalid argument combinations fail invocation.",
+      "intentLines": [1, 3, 5],
+      "intentRelation": "Adds an opt-in entry point for commit-bound source inspection.",
+      "sources": [
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "scripts/inspect.mjs",
+          "startLine": 7,
+          "endLine": 19
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/inspect.mjs",
+          "startLine": 5,
+          "endLine": 13
+        }
+      ],
+      "uncertainty": "The early return preserves the collected default report at this entry point; unchanged dependencies and preview behaviour are not assessed.",
+      "question": null
+    },
+    {
+      "id": "committed-blob",
+      "kind": "behaviour",
+      "title": "Source resolution verifies a literal committed regular-file blob",
+      "consequence": "A report can identify a blob and validate an inclusive range without exposing its contents; missing, unsupported and mismatched inputs receive distinct outcomes.",
+      "intentLines": [3, 5],
+      "intentRelation": "Implements bounded local object and range inspection.",
+      "sources": [
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/source-evidence.mjs",
+          "startLine": 33,
+          "endLine": 64
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/source-evidence.mjs",
+          "startLine": 65,
+          "endLine": 97
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/git.mjs",
+          "startLine": 3,
+          "endLine": 10
+        }
+      ],
+      "uncertainty": "Resolution is limited to SHA-1 commits and UTF-8 blobs of at most 128 KiB; local verification does not prove publication.",
+      "question": null
+    },
+    {
+      "id": "local-freshness",
+      "kind": "behaviour",
+      "title": "Evidence freshness is compared with a rechecked local HEAD",
+      "consequence": "A resolved historical source can be marked stale, while an unavailable or unstable comparison can leave freshness unknown.",
+      "intentLines": [4, 5],
+      "intentRelation": "Adds a mutable-head recheck for source observations, using local HEAD as the comparison.",
+      "sources": [
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/evidence.mjs",
+          "startLine": 4,
+          "endLine": 12
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/evidence.mjs",
+          "startLine": 20,
+          "endLine": 27
+        }
+      ],
+      "uncertainty": "Local HEAD is not the GitHub-reported PR head; a changed comparison may still yield stale when the commits differ.",
+      "question": "Is local HEAD freshness sufficient for this source-only increment before PR-head selection is added?"
+    },
+    {
+      "id": "evidence-report",
+      "kind": "contract",
+      "title": "Opt-in reports separate source evidence dimensions",
+      "consequence": "Reviewers can see source identity and freshness without treating local provenance as publication, execution or behavioural acceptance.",
+      "intentLines": [4, 6],
+      "intentRelation": "Keeps source binding, freshness, provenance, execution and correspondence distinct in versioned and human output.",
+      "sources": [
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/source-evidence.mjs",
+          "startLine": 39,
+          "endLine": 42
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/evidence.mjs",
+          "startLine": 27,
+          "endLine": 42
+        }
+      ],
+      "uncertainty": "The cited report dimensions apply to source observations; they do not establish CI evidence collection.",
+      "question": null
+    },
+    {
+      "id": "ci-and-demonstration-gap",
+      "kind": "unclassified",
+      "title": "The supplied changes show source observations but no PR or CI selection",
+      "consequence": "An operator cannot establish from these excerpts that the requested PR-head recheck, bound Actions checks or PR 12 demonstration are available.",
+      "intentLines": [4, 5, 6],
+      "intentRelation": "Leaves the requested CI observation and demonstration portions unaccounted for in the supplied changes.",
+      "sources": [
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "scripts/inspect.mjs",
+          "startLine": 7,
+          "endLine": 19
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "src/inspect.mjs",
+          "startLine": 23,
+          "endLine": 25
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "README.md",
+          "startLine": 79,
+          "endLine": 79
+        }
+      ],
+      "uncertainty": "The scope is changed excerpts and recorded observations; unchanged dependencies and work outside this packet are unassessed. The recorded CI and review observations do not establish these features or behavioural acceptance.",
+      "question": "Is this source-first increment intended to be followed by the PR, CI and demonstration work within the frozen goal?"
+    },
+    {
+      "id": "synthetic-tests",
+      "kind": "routine",
+      "title": "Synthetic tests exercise source identity and report boundaries",
+      "consequence": "Reviewers have examples covering dirty files, historical commits, unsupported inputs, head drift and output handling.",
+      "intentLines": [3, 5, 6],
+      "intentRelation": "Adds offline synthetic coverage for the source portion of the goal.",
+      "sources": [
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "tests/source-evidence.test.mjs",
+          "startLine": 15,
+          "endLine": 43
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "tests/source-evidence.test.mjs",
+          "startLine": 60,
+          "endLine": 78
+        },
+        {
+          "commit": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+          "path": "tests/source-evidence.test.mjs",
+          "startLine": 104,
+          "endLine": 124
+        }
+      ],
+      "uncertainty": "Test definitions and the recorded CI success do not establish complete coverage or prove behavioural correspondence.",
+      "question": null
+    }
+  ],
+  "coverage": [
+    {
+      "path": "AGENTS.md",
+      "state": "assessed",
+      "note": "Milestone and authority update assessed; unchanged outer line cropped."
+    },
+    {
+      "path": "README.md",
+      "state": "assessed",
+      "note": "Source-first status and usage documentation assessed; routine wording updates included."
+    },
+    {
+      "path": "docs/implementation/m1c.md",
+      "state": "assessed",
+      "note": "New source observation contract assessed alongside implementation; routine usage examples included."
+    },
+    {
+      "path": "docs/protocol/m1-profile.md",
+      "state": "assessed",
+      "note": "Routine milestone status update; unchanged remainder cropped."
+    },
+    {
+      "path": "scripts/inspect.mjs",
+      "state": "assessed",
+      "note": "Source and commit arguments and the absence of PR selection in the supplied entry point assessed."
+    },
+    {
+      "path": "src/evidence.mjs",
+      "state": "assessed",
+      "note": "Source freshness, versioned evidence and human rendering assessed."
+    },
+    {
+      "path": "src/git.mjs",
+      "state": "assessed",
+      "note": "Shared local Git setup and transport restrictions assessed; unchanged outer lines cropped."
+    },
+    {
+      "path": "src/inspect.mjs",
+      "state": "assessed",
+      "note": "Opt-in integration and report rendering assessed; unchanged outer line cropped."
+    },
+    {
+      "path": "src/process.mjs",
+      "state": "assessed",
+      "note": "Routine raw-output support for blob verification assessed; unchanged outer lines cropped."
+    },
+    {
+      "path": "src/source-evidence.mjs",
+      "state": "assessed",
+      "note": "Locator validation, bounded object resolution and source evidence outcomes assessed."
+    },
+    {
+      "path": "tests/source-evidence.test.mjs",
+      "state": "assessed",
+      "note": "Routine synthetic source tests assessed as examples, not as proof of complete coverage."
+    }
+  ]
+}
