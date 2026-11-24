@@ -2,9 +2,11 @@
 
 [Issue #26](https://github.com/ajfisher/wayline/issues/26) prepares an independent comparison for [experiment #18](https://github.com/ajfisher/wayline/issues/18). Measure how many consequential changes a candidate identifies, how many it explains with relevant source, and what work a human still needs to reach a defensible decision.
 
-## Frozen first case
+## AJ’s independent pass
 
-The [PR #15 assessment experiment](wayline-14/pr-15/README.md) has replay instructions and a separately frozen candidate. Complete the private reference pass before viewing the candidate or report.
+Review the original goal and the frozen PR #15 diff, then write a few private review notes. The one-page guide has both links, a copyable note and the handoff. Start there and come back to the technical reference below if you want to inspect how the comparison works. [Do the human review](wayline-14/review-pr-15.md)
+
+## Frozen first case
 
 The [manifest](wayline-14/case.json) records the exact observed [issue #14 body](wayline-14/intent.md), its SHA-256, the title and GitHub identity. REST returned the same creation and update timestamps. GraphQL returned no visible edits and no last-edited time on 13 November 2026 UTC. GitHub exposes no immutable original issue revision or complete audit of unavailable edits. Treat the frozen body as the observed revision. There were no issue comments at capture. The implementation baseline is the merged M1b tree from #12. The issue did not name a base SHA. The #12 merge before issue creation, the recorded #15 base and its first parent independently place it at the same commit. Keep the manifest and intent bytes unchanged. The intent snapshot has no trailing newline, matching the API response. [Issue #14](https://github.com/ajfisher/wayline/issues/14), [M1b baseline](https://github.com/ajfisher/wayline/commit/4af06ef0f5cd0ad707f16a061721447f35f1a426).
 
@@ -16,18 +18,22 @@ The [manifest](wayline-14/case.json) records the exact observed [issue #14 body]
 
 Each PR contains one commit with the listed base as its parent. GitHub reports both PRs merged at `b7dfd09588a46c472396a399bdda5a63e96cab5e`. Git confirms that merge has the M1b base and the #16 head as parents, and its tree matches #16's head exactly. The cumulative view compares the two endpoint trees. The inventory counts literal paths and disables rename detection. [#15 comparison](https://github.com/ajfisher/wayline/compare/4af06ef0f5cd0ad707f16a061721447f35f1a426...1071eb381dda24fd70860df5861bd33d0d8c4c82), [#16 comparison](https://github.com/ajfisher/wayline/compare/1071eb381dda24fd70860df5861bd33d0d8c4c82...348c2a2654de83362d75539e51aa348a071c502d), [merge commit](https://github.com/ajfisher/wayline/commit/b7dfd09588a46c472396a399bdda5a63e96cab5e).
 
-Optional historical context includes completed successful CI runs (attempt 1, workflow `392308488`) and managed Codex summaries that reported completion with no findings on the pinned PR heads. The summaries were provider-edited and observed at the linked comment IDs. GitHub's run head and the reviewer's reported head describe provenance. Behavioural acceptance and the actual tested tree remain unverified. Review collection and CI evidence completeness are outside this frozen record. [#15 CI](https://github.com/ajfisher/wayline/actions/runs/43001987312/attempts/1), [#15 Codex](https://github.com/ajfisher/wayline/pull/15#issuecomment-6793130847), [#16 CI](https://github.com/ajfisher/wayline/actions/runs/43004571986/attempts/1), [#16 Codex](https://github.com/ajfisher/wayline/pull/16#issuecomment-6793493040).
-
-## AJ’s independent pass
-
-1. Start with **`pr-15` only** for [issue #27](https://github.com/ajfisher/wayline/issues/27). Read the frozen intent and fixed diff from this checkout. Review up to a 30-minute first pass. At the cutoff, mark the remaining paths or ranges `unclassified` or `omitted` with the reason. A later pass can label the cumulative view separately.
-2. Copy the [blank worksheet](wayline-14/reference.template.json) to a **private directory outside the assessor’s worktree and context**. Record one label per independently identifiable change and explain its expected consequence. Include substantive changes, routine or no-material-change observations, intentional or unexplained omissions, and unresolved or disputed classifications. For an absence, cite the relevant committed anchor and intent line. Mark unresolved paths or ranges explicitly. Leave `draft` while editing, then record the human reviewer and set `approved` before seeing any candidate. Keep the approved bytes and record their SHA-256 privately at approval. Approval records a human’s attestation and is checked procedurally.
-3. Give the candidate assessor the frozen intent, the selected comparison from the manifest, the manifest’s SHA-256 and authorised diff/evidence for that comparison. For #27 this excludes #16 and cumulative inputs. Withhold completed labels, reviewer notes, effort records, adjudication and evaluator output, which embeds the answer key. Freeze the candidate output separately. Then compare the two against the pinned sources and create the adjudication. Keep the original reference even if the candidate exposes a real omission. Log that discovery as `valid-unlabelled`. A later label revision is a separate evaluation.
+The same PR #15 diff is available offline in a checkout containing both commits.
 
 ```sh
 git --no-replace-objects diff --no-ext-diff --no-textconv --no-renames \
   4af06ef0f5cd0ad707f16a061721447f35f1a426 1071eb381dda24fd70860df5861bd33d0d8c4c82 --
 ```
+
+Optional historical context includes completed successful CI runs (attempt 1, workflow `392308488`) and managed Codex summaries that reported completion with no findings on the pinned PR heads. The summaries were provider-edited and observed at the linked comment IDs. GitHub's run head and the reviewer's reported head describe provenance. Behavioural acceptance and the actual tested tree remain unverified. Review collection and CI evidence completeness are outside this frozen record. [#15 CI](https://github.com/ajfisher/wayline/actions/runs/43001987312/attempts/1), [#15 Codex](https://github.com/ajfisher/wayline/pull/15#issuecomment-6793130847), [#16 CI](https://github.com/ajfisher/wayline/actions/runs/43004571986/attempts/1), [#16 Codex](https://github.com/ajfisher/wayline/pull/16#issuecomment-6793493040).
+
+## Preparing the evaluator files from review notes
+
+The coordinator keeps AJ’s dated notes in a private location outside the assessor’s worktree. Transcribe only the changes AJ identified into a draft copy of the [reference template](wayline-14/reference.template.json). Resolve a file/function or diff line against the pinned before or after commit and map AJ’s goal wording to the frozen intent lines. Ask AJ about ambiguous anchors or judgements. Leave unmentioned paths unreported and preserve declared coverage gaps.
+
+Show AJ the proposed consequences, categories, goal and code lines, uncertainties and coverage in plain language. Record an approved reference with AJ’s name only on explicit approval of that transcription. Retain its exact bytes and SHA-256 privately before sharing the candidate with AJ. A first pass informed by the candidate is useful feedback and does not qualify as a blind reference.
+
+The [PR #15 model run](wayline-14/pr-15/README.md) is complete. For a rerun, give the assessor only the frozen intent, selected PR #15 comparison, manifest digest and authorised diff and observations. Keep human notes, labels, effort records, verdicts and evaluator output out of its input. After the blind pass, record AJ’s comparison decisions in the separate adjudication. A real change identified for the first time in the candidate is `valid-unlabelled`. Keep the approved first pass intact.
 
 ## Version 1 records
 

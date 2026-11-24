@@ -1,8 +1,8 @@
 # Assessing PR #15 against issue #14
 
-For the independent evaluation, freeze your private reference and its SHA-256 **before opening the candidate or report**. The report contains the assessor’s findings. The reference instructions can be followed independently. [Blind reference procedure](../../README.md#ajs-independent-pass)
+**Doing the human review?** Start with the one-page guide. It links to the original goal and the exact PR #15 diff, shows what to jot down, and tells you where to hand it back. The model run is already complete. [Your review of PR #15](../review-pr-15.md)
 
-The example has seven advisory candidates and two human questions. Open the report to inspect each proposed consequence, its relationship to the frozen goal and the exact lines the assessor saw. Path coverage and context limits follow the candidates. [Human report](report.md) · [Original candidate JSON](candidate.json)
+After approving your own reference, open the report to inspect each proposed consequence, its relationship to the frozen goal and the exact lines the assessor saw. Path coverage and context limits follow the candidates. [Human report](report.md) · [Original candidate JSON](candidate.json)
 
 ## Replay offline
 
