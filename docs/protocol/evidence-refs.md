@@ -1,6 +1,6 @@
 # v0 typed evidence references
 
-Status: **proposal, not an implemented resolver or accepted contract**. Source motivation: [extraction map K/E/G/T](../research/extraction-map.md). Current packet parsers check evidence presence; this design adds identity and inspection without claiming mechanical proof of arbitrary behaviour.
+Status: **proposal, not an implemented resolver or accepted contract**. Source motivation: [design rationale](../research/extraction-map.md). Current packet parsers check evidence presence; this design adds identity and inspection without claiming mechanical proof of arbitrary behaviour.
 
 M1 implements only source/check/review inspection under the [M1 profile](m1-profile.md). The other types, decision lookup and transition rules are future research contracts. Unsupported types produce explicit diagnostics; M1 need not build or execute their resolvers or fixture matrices.
 
@@ -51,7 +51,7 @@ A deterministic domain assertion or authorised human assessment can establish co
 
 General architecture accepts independent reviewer receipts with transport, identity, policy/adapter version, source ID, reviewed commit, completion status and finding disposition. Provider details are adapter configuration. Preserve submitted SHA prefixes and resolved full commits separately; do not rewrite a prefix as if the provider supplied a full SHA.
 
-A candidate Timesheets-compatible adapter follows the [pinned attestation implementation and ADR](../research/extraction-map.md): a formal submitted non-dismissed/non-pending review uses its exact metadata SHA; a clean-comment receipt additionally requires configured bot login, Bot type, GitHub App ID, equal nonempty creation/update timestamps, one calibrated optional receipt prefix and exactly one reviewed hex prefix of at least ten characters matching the requested head. The core protocol does not hard-code its login, text or App ID. Format/identity revisions require calibration and regression fixtures. A prefix match proves a receipt targets this head under those rules; it does not independently prove repository-wide prefix uniqueness.
+A submitted, undismissed formal GitHub review uses its exact metadata SHA. A text receipt requires verified provider identity, an unedited timestamp and a calibrated format that identifies the reviewed commit. The [Wayline Codex adapter](../implementation/m1c-reviews.md#provenance-and-bounds) illustrates how provider-specific checks and ambiguity affect a reported outcome. Preserve the original prefix and require a unique match within the supported observations before reporting a resolved commit. Recalibrate and add regression fixtures when the provider’s format or identity changes.
 
 Retain formal review state and outstanding findings separately. COMMENTED is not automatically clean. A clean comment cannot override outstanding findings, failed CI/QA, missing acceptance backing or a pending human decision. Edits, deletion, dismissal, loss of provenance or changed head revoke the applicable observation. Mere reactions or bot prose without verified commit evidence are unknown/unverified.
 

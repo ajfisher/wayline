@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "id": "stacked-release-review",
+  "status": "synthetic",
+  "source_refs": [],
+  "inputs": {
+    "repo": "example/synthetic",
+    "goal": {
+      "id": "goal-1",
+      "revision": 1,
+      "baseline": "1111111111111111111111111111111111111111",
+      "intent": "Show the release notes for the selected version.",
+      "constraint": "Previously published release notes retain their original contents."
+    },
+    "stack": [
+      {
+        "id": "work-1",
+        "base": "1111111111111111111111111111111111111111",
+        "head": "2222222222222222222222222222222222222222",
+        "change_ids": [
+          "change-1"
+        ]
+      },
+      {
+        "id": "work-2",
+        "base": "2222222222222222222222222222222222222222",
+        "head": "3333333333333333333333333333333333333333",
+        "change_ids": [
+          "change-2"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "id": "change-1",
+        "revision": 1,
+        "before": "One combined release log",
+        "after": "Entries grouped by version",
+        "criterion_ids": [
+          "criterion-1"
+        ]
+      },
+      {
+        "id": "change-2",
+        "revision": 1,
+        "before": "Release list only",
+        "after": "Selected release shows its notes",
+        "criterion_ids": [
+          "criterion-2"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "claim-1",
+        "criterion_id": "criterion-1",
+        "correspondence": "supports",
+        "assessment_method": "authorised-human",
+        "assessment_snapshot": "3333333333333333333333333333333333333333"
+      },
+      {
+        "id": "claim-2",
+        "criterion_id": "criterion-2",
+        "correspondence": "unknown",
+        "reason": "Passing suite does not identify exact transition assertions"
+      }
+    ],
+    "decisions": [
+      {
+        "id": "decision-1",
+        "status": "pending",
+        "authority": "domain-owner",
+        "question": "Approve the proposed release notes format?"
+      }
+    ],
+    "diff_regions": [
+      {
+        "id": "region-1",
+        "change_id": "change-1"
+      },
+      {
+        "id": "region-2",
+        "change_id": "change-2"
+      },
+      {
+        "id": "region-3",
+        "change_id": null
+      }
+    ],
+    "checkpoint": {
+      "id": "checkpoint-1",
+      "goal_revision": 1,
+      "head": "2222222222222222222222222222222222222222",
+      "acknowledged_changes": [
+        {
+          "id": "change-1",
+          "revision": 1
+        }
+      ]
+    },
+    "execution_authority": {
+      "merge": false
+    }
+  },
+  "expected": {
+    "cumulative_change_ids": [
+      "change-1",
+      "change-2"
+    ],
+    "final_pr_change_ids": [
+      "change-2"
+    ],
+    "since_checkpoint_change_ids": [
+      "change-2"
+    ],
+    "supported_claim_ids": [
+      "claim-1"
+    ],
+    "unknown_claim_ids": [
+      "claim-2"
+    ],
+    "pending_decision_ids": [
+      "decision-1"
+    ],
+    "unclassified_region_ids": [
+      "region-3"
+    ],
+    "gate_outcome": "pending",
+    "merge_authorised": false
+  }
+}

@@ -1,24 +1,8 @@
 {
   "version": 1,
-  "id": "market-radar-bounded",
+  "id": "bounded-remediation",
   "status": "synthetic",
-  "source_refs": [
-    {
-      "repo": "Tetratherix/market-radar-spike",
-      "commit": "1f470aa9b3fe2ec6251892d155a8e110ac435f61",
-      "path": "docs/09.claude-contract.md",
-      "url": "https://github.com/Tetratherix/market-radar-spike/blob/1f470aa9b3fe2ec6251892d155a8e110ac435f61/docs/09.claude-contract.md"
-    },
-    {
-      "repo": "Tetratherix/market-radar-spike",
-      "commit": "1f470aa9b3fe2ec6251892d155a8e110ac435f61",
-      "issue": 10,
-      "url": "https://github.com/Tetratherix/market-radar-spike/issues/10",
-      "updated_at": "2026-10-19T05:34:32Z",
-      "mutable_metadata": true,
-      "limitation": "Commit pins adoption tree, not mutable issue body"
-    }
-  ],
+  "source_refs": [],
   "inputs": {
     "goal": "Each eligible synthetic item is validated or explicitly incomplete within budget.",
     "item_ids": [

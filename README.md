@@ -55,15 +55,13 @@ The hook runs lint without fixing or staging files. It rejects unstaged or untra
 ## Start here
 
 - [Project intent and scope](docs/intent.md)
-- [Initial 3FC and Timesheets comparison](docs/extraction-map.md)
 - [M0 Codex hand-off brief](docs/m0-codex-brief.md)
 - [Agent operating instructions](AGENTS.md)
 - [M0 discovery issue](https://github.com/ajfisher/wayline/issues/1)
-- [Notion research and decision hub](https://app.notion.com/p/3ff689c618c180f7baabe9d9b266c3ef)
 
 ## M0 proposal for review
 
-- [Implementation extraction map](docs/research/extraction-map.md)
+- [Design rationale and examples](docs/research/extraction-map.md)
 - [v0 protocol proposal and unresolved decisions](docs/protocol/v0-proposal.md)
 - [Smallest useful M1 implementation profile](docs/protocol/m1-profile.md)
 - [Typed evidence references](docs/protocol/evidence-refs.md)
@@ -74,8 +72,12 @@ These are proposals and future test cases, not implemented runtime guarantees.
 
 ## Intended first pilot
 
-Use [Market Radar spike](https://github.com/Tetratherix/market-radar-spike) in observation mode. Use 3FC and Timesheets as historical evaluation cases before extracting shared enforcement mechanics. Repo-specific product code, secrets and confidential data stay in their owning repositories.
+The [M1 profile](docs/protocol/m1-profile.md#adoption-demonstration) describes an observation-mode pilot. Use the [3FC review example and synthetic fixtures](docs/fixtures/README.md) to evaluate which mechanics generalise. Repo-specific product code, secrets and confidential data stay in their owning repositories.
 
 ## Status
 
 M1a discovery and M1b deterministic previews are implemented under [issue #4](https://github.com/ajfisher/wayline/issues/4). M1c adds read-only [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The consequential-change experiment and M1d remain separate. No apply, daemon, autonomous merge, production deployment or review policy enforcement is implemented here.
+
+## Licence
+
+Wayline is licensed under the [Apache License, Version 2.0](LICENSE).
