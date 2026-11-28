@@ -8,18 +8,6 @@
       "commit": "a13813f4e578670cc6e0190fe87e9d36d744e9cb",
       "path": "scripts/review-gate/events.mjs",
       "url": "https://github.com/ajfisher/3fc/blob/a13813f4e578670cc6e0190fe87e9d36d744e9cb/scripts/review-gate/events.mjs"
-    },
-    {
-      "repo": "Tetratherix/timesheets",
-      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
-      "path": "scripts/review-gate/evaluate.js",
-      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/evaluate.js"
-    },
-    {
-      "repo": "Tetratherix/timesheets",
-      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
-      "path": "scripts/review-gate/github.js",
-      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/github.js"
     }
   ],
   "inputs": {

@@ -1,6 +1,6 @@
 # Wayline: intent and boundaries
 
-Status: working v0 intent. Source: [project Notion hub](https://app.notion.com/p/3ff689c618c180f7baabe9d9b266c3ef). This is a design baseline, **not an implemented runtime**.
+Status: v0 design baseline. See the [M1 profile](protocol/m1-profile.md) for the implementation scope.
 
 ## Intended outcome
 
@@ -28,9 +28,9 @@ A locally installed, provider-independent CLI that keeps autonomous software del
 
 ## Version zero scope
 
-- Compare existing review machinery in 3FC and Timesheets. Identify common protocol, knobs and differences.
+- Compare existing review workflows to identify shared mechanics and choices that belong to each repository.
 - Propose goal/claim/evidence/change/checkpoint schema with synthetic historical fixtures.
-- Next milestone: `wayline init`, `doctor`, `plan` and observation-mode integration with Market Radar.
+- Next milestone: `wayline init`, `doctor`, `plan` and observation-mode adoption.
 - The [M1 implementation profile](protocol/m1-profile.md) bounds that first slice; the full research record model and exception lifecycle are not prerequisites.
 - Later: advanced evidence resolvers, semantic/cumulative review view, one bounded `wayline run` transition.
 
@@ -40,11 +40,10 @@ Autonomous merging, production deployments, hosted service, orchestration daemon
 
 ## Pilot and evaluation
 
-- Live: [Market Radar spike](https://github.com/Tetratherix/market-radar-spike), notably [issue #10](https://github.com/Tetratherix/market-radar-spike/issues/10).
-- Historical review cases: [3FC #111](https://github.com/ajfisher/3fc/pull/111) and [Timesheets #222](https://github.com/Tetratherix/timesheets/pull/222).
-- First retrofit after successful pilot: [Paper Radar](https://github.com/Tetratherix/paper-radar).
+- Run the [adoption demonstration](protocol/m1-profile.md#adoption-demonstration) in observation mode.
+- Evaluate the historical [3FC #111](https://github.com/ajfisher/3fc/pull/111) review alongside the [synthetic stacked review](fixtures/stacked-release-review.json).
 - Metrics: evidence-reference validity, semantic-change recall, human interventions per verified claim, review convergence, defects escaping merge, cost per claim.
 
 ## Source-of-truth rule
 
-Notion retains discussions and research. After an M0 proposal is reviewed and accepted, versioned protocols, schemas, executable policies and tests in this repo are canonical. M0 must clearly mark proposals and avoid presenting hypotheses as implemented guarantees.
+GitHub records dated project decisions and review discussions. After an M0 proposal is reviewed and accepted, versioned protocols, schemas, executable policies and tests in this repo are canonical. M0 must clearly mark proposals and avoid presenting hypotheses as implemented guarantees.

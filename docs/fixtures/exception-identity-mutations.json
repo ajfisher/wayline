@@ -2,15 +2,7 @@
   "version": 1,
   "id": "exception-identity-mutations",
   "status": "synthetic",
-  "source_refs": [
-    {
-      "repo": "Tetratherix/timesheets",
-      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
-      "path": "scripts/review-gate.test.js",
-      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate.test.js",
-      "limitation": "Source motivates isolated trust/currency negatives; Wayline exception identities are new proposals."
-    }
-  ],
+  "source_refs": [],
   "inputs": {
     "baseline": {
       "target": {

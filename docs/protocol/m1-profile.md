@@ -1,6 +1,6 @@
 # M1 implementation profile
 
-Status: **M1 subset accepted in [issue #4](https://github.com/ajfisher/wayline/issues/4), 22 October 2026**. This profile narrows the [v0 research proposal](v0-proposal.md); the full record model and fixture corpus are not M1 dependencies. M1a and M1b are complete. M1c covers [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The consequential-change experiment (#18) and M1d demonstration are separate. M1 succeeds when Market Radar can be inspected usefully without replacing its controls or building a delivery engine.
+Status: **M1 subset accepted in [issue #4](https://github.com/ajfisher/wayline/issues/4), 22 October 2026**. This profile narrows the [v0 research proposal](v0-proposal.md); the full record model and fixture corpus are not M1 dependencies. M1a and M1b are complete. M1c covers [source and CI](https://github.com/ajfisher/wayline/issues/14) and [review](https://github.com/ajfisher/wayline/issues/19) observations. The consequential-change experiment (#18) and M1d demonstration are separate. M1 succeeds when it can inspect a pilot repository and preserve its existing controls.
 
 ## Required for M1
 
@@ -20,7 +20,7 @@ Assess only inspected controls. A successful check or clean review does not prov
 
 ## Designed but deferred
 
-Full exception authorisation, revocation and supersession; test/deployment/artifact/trace resolvers; general claim acceptance; semantic change extraction and cumulative checkpoint views; autonomous orchestration and remediation; multi-developer coordination; enforcement installation and auto-merge are outside M1. Auto-merge is not authorised by any milestone proposal. M1 does not run cited tests, trigger reviews, call models or repair Market Radar issue #10.
+Full exception authorisation, revocation and supersession; test/deployment/artifact/trace resolvers; general claim acceptance; semantic change extraction and cumulative checkpoint views; autonomous orchestration and remediation; multi-developer coordination; enforcement installation and auto-merge are outside M1. Auto-merge is not authorised by any milestone proposal. M1 reads existing source, check and review evidence and uses zero model calls.
 
 An authorised exception is a **policy decision**, not evidence that a behaviour works. Evidence may establish who authorised it and its scope; a future policy evaluator may apply it without turning missing behavioural evidence into proof. The research `none` locator is a proposed link to that decision, not an M1 resolver requirement. For M1, report such inputs as unsupported with the underlying requirement unresolved; never apply a waiver. The exception/transition matrices remain future research contracts, unchanged.
 
@@ -32,9 +32,9 @@ Every proposed additional process rule must identify the failure it prevents (a 
 
 Measure verification wall time, active human time and attributable model cost per **verified behavioural claim** later: count unique criterion-version/implementation-snapshot claims backed by a scoped deterministic assertion or authorised human assessment. Include failed/retried verification in cost, distinguish elapsed time from concurrent stage totals, and report unknown share and denominators. With zero verified claims report the ratio as unavailable, not zero. M1 records lightweight collection timings and zero model calls/cost; it does not claim a verified-claim rate or require a measurement platform.
 
-## Market Radar demonstration
+## Adoption demonstration
 
-Use the [recorded adoption snapshot](../fixtures/README.md#source-provenance-and-limitations), `1f470aa9b3fe2ec6251892d155a8e110ac435f61`, for reproducible read-only inventory, and record a fresh head separately if inspecting current metadata. Use a synthetic offline tree and metadata responses for fault cases; no confidential operational data is needed.
+Select an authorised pilot repository at a pinned commit for reproducible read-only inventory. Record a fresh head separately if inspecting current metadata. Use a synthetic offline tree and metadata responses for fault cases.
 
 1. Run all three commands twice on the same snapshot. Compare substantive output and proposals; hashes of existing guidance, policies and workflows plus Git status remain unchanged. Separately assert that emitted init/plan changes preserve every discovered guidance, policy, workflow and quality control, allowing only non-weakening additions. A proposed deletion, replacement, disabled required check or widened authority fails the demonstration even though it was not applied. Uncertain preservation produces a diagnostic, not a proposed edit. No repository or GitHub writes occur.
 2. On the synthetic counterpart, inspect one source range, check and review. Show exact binding and separate execution, provenance, currency and unknown correspondence. Failed CI remains failed alongside clean review; reversing arrival order gives the same final report.
