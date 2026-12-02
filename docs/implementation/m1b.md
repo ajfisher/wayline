@@ -1,6 +1,6 @@
 # M1b deterministic configuration previews
 
-M1b under [issue #4](https://github.com/ajfisher/wayline/issues/4) turns captured local facts into an exact preview. It performs no target writes, target scripts/tests, GitHub mutations, model calls or enforcement. M1c evidence observations, M1d Market Radar demonstration and apply remain deferred.
+M1b under [issue #4](https://github.com/ajfisher/wayline/issues/4) turns captured local facts into an exact preview. It performs no target writes, target scripts/tests, GitHub mutations, model calls or enforcement. M1c evidence observations, M1d adoption demonstration and apply remain deferred.
 
 ## Capture and compatibility
 

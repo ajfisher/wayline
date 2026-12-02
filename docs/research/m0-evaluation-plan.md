@@ -6,12 +6,12 @@ Status: **proposed tests and acceptance criteria**. M0 validates documentation a
 
 | Issue #1 acceptance | Deliverable and concrete check |
 | --- | --- |
-| Compare actual gate implementations with immutable provenance | Extraction map P/K/E/G/W/T/D links, classified comparison and named source assertions. Verify paths exist at pinned SHAs; keep current-main resolution separate. Source tests inspected, not run. |
+| Compare actual gate implementations with immutable provenance | The [design rationale](extraction-map.md) links to pinned public examples. Verify paths exist at pinned SHAs and record current-main resolution separately. |
 | Define minimal records without conflating authority | v0 proposal core-record table, separate risk/attention/authority, concurrent review/CI and raw gate assessment. Every recommendation is proposed or an explicit decision. |
 | Specify machine-resolvable evidence and stale/unavailable states | Evidence grammar; evidence-adversarial cases assert independent axes and prohibit prose PASS as proof. |
-| Cumulative stack case | timesheets-stack: nine real source PR snapshots, two synthetic implementation slices. Cumulative change IDs include the first slice while final-PR IDs do not. Unknown evidence and pending domain decision remain visible. |
+| Cumulative stack case | stacked-release-review uses two invented PRs. The full stack includes the first change. The final PR and since-checkpoint views show the second change. Unknown evidence and the pending decision remain visible. |
 | Iterative refinement case | 3fc-refinement: stale observations, revised semantic-change identity and new change after checkpoint; current review with open finding is blocked and not converged. |
-| Bounded remediation case | market-radar-bounded: four synthetic items, two successes and two incomplete, attempt and cost accounting, no unauthorised third attempt/provider change. |
+| Bounded remediation case | bounded-remediation uses four synthetic items, two successes and two incomplete, with attempt and cost accounting and an explicit stop before a third attempt. |
 | Detect incorrect claims, omissions, mismatch and unsupported confidence | evidence-adversarial plus gate-refresh: valid-but-irrelevant evidence, invented test, wrong head, missing access, unclassified region and model-only claim support. |
 | No production code, confidential exports or cross-repo changes | Final changed-file inventory consists of Markdown and synthetic JSON only; inspect diff for source copying, real partner/prospect data, private logs, credentials and executable workflows. |
 | Reviewable PR with human decisions | One issue-linked PR; explicit D-01–D-08 decisions. Independent QA/architecture/engineering reviews and completed current-head GitHub Codex review, with findings dispositioned. AJ retains final decision. |
@@ -36,7 +36,7 @@ For the historical-shaped fixtures, compare exact expected ID sets and revisions
 
 ## M1: smallest observable vertical slice
 
-The concise [M1 implementation profile](../protocol/m1-profile.md) defines required/deferred capabilities, two immediate scope decisions and a testable Market Radar demonstration. Required: repository inspection, init/doctor/plan, source/check/review observations, explicit unknowns and preservation of existing controls. No full gate, exception lifecycle, semantic extractor or runner is needed.
+The concise [M1 implementation profile](../protocol/m1-profile.md) defines required/deferred capabilities, two immediate scope decisions and a testable adoption demonstration. Required: repository inspection, init/doctor/plan, source/check/review observations, explicit unknowns and preservation of existing controls. No full gate, exception lifecycle, semantic extractor or runner is needed.
 
 When implementing M1, select existing source/check/review cases from evidence-adversarial and snapshot/order cases from gate-refresh; test their observable facts without requiring full-gate publication or claim acceptance. Add only focused command tests for repeatability, no writes, existing-guidance/control preservation, access/version diagnostics and changed-head/incomplete-collection handling. Exception/criterion/transition matrices, semantic recall and bounded remediation are future capability tests. No comprehensive fixture expansion is part of this refinement.
 

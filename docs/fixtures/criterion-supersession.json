@@ -2,15 +2,7 @@
   "version": 1,
   "id": "criterion-supersession",
   "status": "synthetic",
-  "source_refs": [
-    {
-      "repo": "Tetratherix/timesheets",
-      "commit": "8cc1c781f50781db17ac06aef79f48dbff853bdb",
-      "path": "scripts/review-gate/attestation.js",
-      "url": "https://github.com/Tetratherix/timesheets/blob/8cc1c781f50781db17ac06aef79f48dbff853bdb/scripts/review-gate/attestation.js",
-      "limitation": "Source motivates revocable provenance observations; versioned human supersession links are a new Wayline proposal, not source implementation behaviour."
-    }
-  ],
+  "source_refs": [],
   "inputs": {
     "baseline": {
       "target": {

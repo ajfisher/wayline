@@ -1,6 +1,6 @@
 # M1c: source and CI observations
 
-This slice of [issue #4](https://github.com/ajfisher/wayline/issues/4) is tracked in [#14](https://github.com/ajfisher/wayline/issues/14). It extends the existing inspector on request. Default inventory and M1b previews are unchanged. Review evidence, the Market Radar demonstration, and the broader research record model are outside this slice.
+This slice of [issue #4](https://github.com/ajfisher/wayline/issues/4) is tracked in [#14](https://github.com/ajfisher/wayline/issues/14). It extends the existing inspector on request. Default inventory and M1b previews are unchanged. Review evidence, the adoption demonstration, and the broader research record model are outside this slice.
 
 ## Source observations
 
