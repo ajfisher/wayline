@@ -1,8 +1,8 @@
 # Assessing PR #15 against issue #14
 
-**Doing the human review?** Start with the one-page guide. It links to the original goal and the exact PR #15 diff, shows what to jot down, and tells you where to hand it back. The model run is already complete. [Your review of PR #15](../review-pr-15.md)
+AJ completed the independent first pass and reviewed the generated report on 5 December 2026. The findings record his feedback, the limits of the comparison and the proposed next trial. [Human review findings](findings.md)
 
-After approving your own reference, open the report to inspect each proposed consequence, its relationship to the frozen goal and the exact lines the assessor saw. Path coverage and context limits follow the candidates. [Human report](report.md) · [Original candidate JSON](candidate.json)
+For an independent repeat, follow the one-page guide before opening the findings or the report. After approving your own reference, use the report to inspect each proposed consequence alongside the original goal and cited lines. [Human review guide](../review-pr-15.md) · [Human report](report.md) · [Original candidate JSON](candidate.json)
 
 ## Replay offline
 
@@ -56,4 +56,4 @@ On 19 November 2026 UTC, Codex CLI 0.159.3 used the existing ChatGPT login. Two 
 | Prompt plus printed packet, 72,720 bytes | `8c741cacbdaf780e07c3272344179675af28af21e8423dd50c0dbb4292d80406` |
 | Unedited candidate bytes | `40df345ebe04fa6296999aa09dfe2548637d4d804010daa16893e57c9c12862f` |
 
-The 11 changed paths supplied 59,498 bytes of source. The two observation summaries are a bounded historical record. GitHub associated the workflow run and managed review summary with the frozen head. Range resolution, CI execution and the review disposition each leave behavioural correspondence open. Independent accuracy and human effort await AJ’s reference and adjudication. [Recorded observations](observations.json) · [Frozen case](../case.json)
+The 11 changed paths supplied 59,498 bytes of source. The two observation summaries are a bounded historical record. GitHub associated the workflow run and managed review summary with the frozen head. Range resolution, CI execution and the review disposition each leave behavioural correspondence open. [Recorded observations](observations.json) · [Frozen case](../case.json)

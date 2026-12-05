@@ -4,7 +4,7 @@
 
 ## AJ’s independent pass
 
-Review the original goal and the frozen PR #15 diff, then write a few private review notes. The one-page guide has both links, a copyable note and the handoff. Start there and come back to the technical reference below if you want to inspect how the comparison works. [Do the human review](wayline-14/review-pr-15.md)
+AJ completed this pass on 5 December 2026. The case findings record the review sequence, his experience using the report and the open measurements. For an independent repeat, use the one-page guide before opening the findings. [Review findings](wayline-14/pr-15/findings.md) · [Human review guide](wayline-14/review-pr-15.md)
 
 ## Frozen first case
 
@@ -90,7 +90,7 @@ Read these results together:
 - **Inventions and disagreements.** Report the count of reviewed inventions alongside the number of submitted rows, pending and uncertain claims, and unique matched labels. The row count describes review workload. Repeated claims can increase it without improving accuracy. `valid-unlabelled` exposes reference omissions for discussion. A category disagreement preserves both categories alongside the human match. Redundant candidates remain visible in the claims.
 - **Source and coverage gaps.** Each source includes its Git resolution and independent correspondence. The source-issue counts use candidate claims as the denominator and can overlap. Mechanically unsupported, unavailable, missing citations and unjudged relevance are visible separately. A verified range proves where the text is. The path inventory is replayed before counting declared coverage, and shows unclassified, omitted and unreported paths.
 
-Synthetic tests exercise the scoring and replay checks. The test job checks out full history to verify the real pins and replay the frozen PR #15 report offline. The independent measurement of identification, correspondence and human effort requires AJ’s approved blind reference and adjudication.
+Synthetic tests exercise the scoring and replay checks. The test job checks out full history to verify the real pins and replay the frozen PR #15 report offline. For PR #15, the independent reference is approved. Claim-level accuracy, evidence correspondence and comparative human effort remain unmeasured.
 
 ## Optional effort note
 
