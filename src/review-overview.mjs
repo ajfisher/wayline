@@ -15,14 +15,13 @@ export function pullRequestLink(repository, number) {
     : null;
 }
 
-function fileLink(pr, footprint, file) {
-  const commit = file.status === 'D' ? footprint.mergeBase : footprint.head;
-  if (!pr || !isSha1(commit) || /[\\\p{Cc}\p{Cf}]/u.test(file.path)
-    || file.path.split('/').some((part) => !part || part === '.' || part === '..')) {
+export function committedFileLink(pr, commit, path) {
+  if (!pr || !isSha1(commit) || /[\\\p{Cc}\p{Cf}]/u.test(path)
+    || path.split('/').some((part) => !part || part === '.' || part === '..')) {
     return null;
   }
   const repositoryUrl = pr.slice(0, pr.lastIndexOf('/pull/'));
-  return `${repositoryUrl}/blob/${commit}/${file.path.split('/').map(encodeURIComponent).join('/')}`;
+  return `${repositoryUrl}/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 function ciNotes(checks) {
@@ -83,7 +82,7 @@ export function reviewOverview({ subject, target, sources, checks, reviews }, di
   const files = footprint.areas.flatMap((area) => area.files);
   const measured = files.filter((file) => file.lines.reason === null)
     .sort((a, b) => b.lines.additions + b.lines.deletions - a.lines.additions - a.lines.deletions || comparePath(a, b));
-  const describeFile = (file) => ({ ...file, label: categoryLabel(file.category), link: fileLink(pr, footprint, file) });
+  const describeFile = (file) => ({ ...file, label: categoryLabel(file.category), link: committedFileLink(pr, file.status === 'D' ? footprint.mergeBase : footprint.head, file.path) });
   const categories = footprint.categories.map((category) => ({ ...category, label: categoryLabel(category.id),
     share: totals.additions > 0 && category.additions !== null ? 100 * category.additions / totals.additions : null }))
     .sort((a, b) => (b.additions ?? -1) - (a.additions ?? -1) || comparePath({ path: a.id }, { path: b.id }));

@@ -7,7 +7,7 @@ const maxPaths = 400;
 const comparison = 'local-merge-base-to-head';
 const renames = 'add-delete';
 
-function rawPaths(output) {
+export function parseRawPaths(output) {
   const entries = [];
   const seen = new Set();
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -70,7 +70,7 @@ export async function readReviewFootprint(root, subject, pr, { run, reportedPath
       ? unavailable(`path-comparison-${diff.limit}`, mergeBase, 'incomplete')
       : unavailable('local-path-comparison-not-available', mergeBase);
   }
-  const inventory = rawPaths(diff.stdout);
+  const inventory = parseRawPaths(diff.stdout);
   if (!inventory) {
     return unavailable('path-comparison-invalid', mergeBase, 'incomplete');
   }
