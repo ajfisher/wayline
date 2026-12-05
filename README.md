@@ -1,8 +1,30 @@
 # Wayline
 
-Wayline is an experimental, locally installed development control tool for **intent-driven, evidence-backed autonomous software delivery**.
+I’m building Wayline to make changes from coding agents easier to review. It’s an experimental, read-only CLI that groups changes in a pull request, links to the source at an exact commit, and shows what CI and code review reported. Gaps in the evidence stay visible so a reviewer can decide what to check next.
 
-The aim is to coordinate bounded coding-agent work while keeping the original goal, verification evidence, consequential changes and human judgement visible. The inspector supports deterministic init/doctor/plan previews and opt-in commit-bound source and CI observations.
+[See an example](#example-report) · [Try it locally](#try-it-locally) · [Give feedback](#feedback)
+
+## Example report
+
+This Wayline report shows a 3FC change that batches player identity reads. It groups the application and test changes and shows what GitHub and Codex reported for the reviewed commit. [3FC PR #241](https://github.com/ajfisher/3fc/pull/241) · [Commit `fd306038`](https://github.com/ajfisher/3fc/commit/fd306038cf733c37811771c110e4762761e89a6b)
+
+![Wayline report for 3FC PR 241 showing the split between application and test changes, CI results and the selected commit](docs/examples/3fc-pr-241-report.png)
+
+## Try it locally
+
+Requires Node 24+ and Git. Run the inspector straight from the checkout.
+
+```sh
+git clone https://github.com/ajfisher/wayline.git
+cd wayline
+node scripts/inspect.mjs . --offline --base main
+```
+
+This prints a read-only report on the Wayline checkout. See [Try the inspector](#try-the-inspector) for inspecting another repo or generating an HTML report for a pull request.
+
+## Feedback
+
+If you try it on a PR, I’d like to know what helped you decide where to look and what you still had to find by hand. Share a public example or a short redacted description. [Open an issue](https://github.com/ajfisher/wayline/issues/new)
 
 ## Deterministic previews
 
