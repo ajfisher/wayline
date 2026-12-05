@@ -4,6 +4,24 @@ AJ completed the independent first pass and reviewed the generated report on 5 D
 
 For an independent repeat, follow the one-page guide before opening the findings or the report. After approving your own reference, use the report to inspect each proposed consequence alongside the original goal and cited lines. [Human review guide](../review-pr-15.md) · [Human report](report.md) · [Original candidate JSON](candidate.json)
 
+## PR #15 opening screen trial
+
+The revised opening is a hand-edited view of the same seven findings. Two lead to code, and the other five sit under the coverage line. [Open the revised screen](opening-screen.md) · [Compare the frozen original](https://github.com/ajfisher/wayline/blob/69491d4c230299050436be9169eab6ddeccb4e33/docs/evaluation/wayline-14/pr-15/report.md)
+
+**A change AJ spotted during review.** The original assessment cited `localGit` and mentioned shared Git setup in its file list. It missed why a reviewer would follow the callers. The helper now chooses the default runner and sets how Git runs for both repository inspection and source lookup. AJ would look for tests covering the different ways those callers use it. One example in the code is the ignore check, which passes two accepted exit codes. [Original citation](https://github.com/ajfisher/wayline/blob/69491d4c230299050436be9169eab6ddeccb4e33/docs/evaluation/wayline-14/pr-15/report.md#source-resolution-verifies-a-literal-committed-regular-file-blob) · [The shared helper](https://github.com/ajfisher/wayline/blob/1071eb381dda24fd70860df5861bd33d0d8c4c82/src/git.mjs#L3-L11)
+
+- Repository inspection calls the helper from `inspectConfigurationOwnership`, `inspectConfigurationIgnore` and `inspectGit`. [Configuration ownership](https://github.com/ajfisher/wayline/blob/1071eb381dda24fd70860df5861bd33d0d8c4c82/src/git.mjs#L15-L17) · [Ignore check and its accepted exit codes](https://github.com/ajfisher/wayline/blob/1071eb381dda24fd70860df5861bd33d0d8c4c82/src/git.mjs#L59-L61) · [Repository and worktree lookup](https://github.com/ajfisher/wayline/blob/1071eb381dda24fd70860df5861bd33d0d8c4c82/src/git.mjs#L97-L104)
+- Source lookup calls it from `readSourceHead` and `readSourceReferences`. [Both source callers](https://github.com/ajfisher/wayline/blob/1071eb381dda24fd70860df5861bd33d0d8c4c82/src/source-evidence.mjs#L20-L28)
+
+<details>
+<summary>Next trial, if the revised opening helps AJ choose where to look</summary>
+
+If AJ can choose where to look and judge the change from the link, freeze this presentation for the next trial. The proposed fresh case is `sindresorhus/cli-truncate` PR #19, subject to AJ confirming he hasn’t reviewed it. Its four changed files fit the 24-path limit. Even the complete before and after files together fit the 64 KiB excerpt budget, and each fits the 32 KiB per-file limit. It has a separate issue describing the original request. [Original request](https://github.com/sindresorhus/cli-truncate/issues/18) · [Pinned four-file comparison](https://github.com/sindresorhus/cli-truncate/compare/42f602d1af13387515c8d6b7f02915c7021c0544...763bda98793c56c78fc00f80bfe1754b78e65c7d)
+
+3FC #111 has 36 changed paths. The current exporter also binds its inputs to Wayline PR #15. Running it on the fresh case would require changing that binding and supplying the new pinned inputs. [3FC comparison](https://github.com/ajfisher/3fc/compare/1b1257bba6d841d541e2ec0d062b3ceb819b269b...9d8619638aeac9e22a1b08daf93d72ba082f0078) · [Size limits](https://github.com/ajfisher/wayline/blob/cf47e174a8de6fcb265f6cc07051924870b7259c/src/evaluation/assessment-context.mjs#L9-L12) · [Case binding](https://github.com/ajfisher/wayline/blob/cf47e174a8de6fcb265f6cc07051924870b7259c/src/evaluation/assessment-context.mjs#L59-L77)
+
+</details>
+
 ## Replay offline
 
 From the Wayline checkout with Node 24 and the two historical commits available locally:
