@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "pretty-bytes-88",
+  "repository": "sindresorhus/pretty-bytes",
+  "intent": {
+    "url": "https://github.com/sindresorhus/pretty-bytes/issues/82",
+    "id": 2108159202,
+    "title": "Rounding bug between 1001 and 1023 in binary mode",
+    "observedOn": "2026-12-06",
+    "createdAt": "2024-01-30T15:34:58Z",
+    "updatedAt": "2025-08-12T04:52:31Z",
+    "lastEditedAt": null,
+    "visibleEdits": 0,
+    "originalRevision": "unverified",
+    "observedBodySha256": "1f63ab62bdd1161381e6680b0401a2158b2d4e14cb547869f04d3da3d865fcc7",
+    "bodySha256": "117dc1b24f8161142d95b68890e0e50f4fbf08ace279352cc5152916a2987ae1"
+  },
+  "comparisons": {
+    "pr-88": {
+      "pr": 88,
+      "base": "4186190a6d66fead27427b0c6d92b5a5b044b990",
+      "head": "a8b20843edce4edf70b69e2763f32121450a18ff",
+      "changedPaths": [
+        "index.js",
+        "test.js"
+      ]
+    }
+  },
+  "observations": {
+    "head": "a8b20843edce4edf70b69e2763f32121450a18ff",
+    "observedOn": "2026-12-06",
+    "waylineTargetDiagnostic": "PR_HEAD_REPOSITORY_UNSUPPORTED",
+    "checkRunCount": 0,
+    "workflowRunCount": 0,
+    "formalReviewCount": 0,
+    "records": [
+      {
+        "kind": "ci",
+        "summary": "GitHub returned no check runs for this commit. Whether tests ran is unknown.",
+        "link": "https://api.github.com/repos/sindresorhus/pretty-bytes/commits/a8b20843edce4edf70b69e2763f32121450a18ff/check-runs"
+      },
+      {
+        "kind": "review",
+        "summary": "GitHub returned no formal reviews for this PR.",
+        "link": "https://api.github.com/repos/sindresorhus/pretty-bytes/pulls/88/reviews?per_page=100"
+      }
+    ]
+  }
+}
