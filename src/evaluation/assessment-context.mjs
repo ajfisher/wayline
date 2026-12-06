@@ -56,7 +56,7 @@ function excerpt(side, start, end, remaining) {
 }
 
 // The CLI supplies the bundled case and PR-specific observations. No discovery of reviewer files.
-export async function prepareAssessment(root, caseBytes, intentBytes, observations, expectedCaseSha256, expectedPr = 15) {
+export async function prepareAssessment(root, caseBytes, intentBytes, observations, expectedCaseSha256, expectedPr = 15, intentSnapshot) {
   const caseSha256 = sha256(caseBytes);
   if (expectedCaseSha256 && expectedCaseSha256 !== caseSha256) {
     throw new Error('Case bytes differ from the frozen baseline.');
@@ -91,7 +91,7 @@ export async function prepareAssessment(root, caseBytes, intentBytes, observatio
     files.push(file);
   }
   const packet = { version: 1, comparison, caseSha256, repository: fixture.repository, pr, base, head,
-    intent: { url, title, observedOn, originalRevision, bodySha256, text: decoder.decode(intentBytes) }, limits,
+    intent: { url, title, observedOn, originalRevision, bodySha256, text: decoder.decode(intentBytes), ...(intentSnapshot && { snapshot: intentSnapshot }) }, limits,
     observations: observations.records.map(({ kind, summary, link }) => ({ kind, summary, link })),
     scope: 'Changed regular-file excerpts and recorded observations only. Unchanged dependencies, runtime behaviour, required checks and behavioural acceptance are unassessed.',
     files };

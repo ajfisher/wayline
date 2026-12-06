@@ -24,7 +24,40 @@ function citedExcerpt(packet, value) {
   return side?.state === 'included' && range.startLine >= side.startLine && range.endLine <= side.endLine;
 }
 
-export function readCandidate(bytes, packet, { opening = false } = {}) {
+// The first trial response grouped its example link with the introduction and supplied its rationale separately.
+function openingCopy(view) {
+  if (onlyKeys(view?.introduction, ['text', 'link'])) {
+    return { introduction: view.introduction.text, context: view.introduction.link, rationale: view.context };
+  }
+  return { introduction: view?.introduction, context: view?.context };
+}
+
+function validateContextOpening(view, changes, packet) {
+  const copy = openingCopy(view);
+  requireInput(onlyKeys(view, ['version', 'introduction', 'context', 'links', 'leadCount']) && view.version === 2
+    && prose(copy.introduction, 360) && (!Object.hasOwn(copy, 'rationale') || prose(copy.rationale, 360))
+    && Array.isArray(view.links) && view.links.length === changes.length
+    && Number.isSafeInteger(view.leadCount) && view.leadCount >= 0 && view.leadCount <= Math.min(2, view.links.length),
+  'Expected an introduction, a link per change and at most two leads.');
+  const sourcesById = new Map(changes.map((change) => [change.id, change.sources]));
+  const hasSource = (pick) => onlyKeys(pick, ['id', 'source', 'linkLabel']) && sourcesById.has(pick.id)
+    && Number.isSafeInteger(pick.source) && pick.source > 0 && pick.source <= sourcesById.get(pick.id).length
+    && prose(pick.linkLabel, 100);
+  requireInput(view.links.every(hasSource) && new Set(view.links.map((pick) => pick.id)).size === changes.length,
+    'Each change needs one distinct selection from its cited sources.');
+  const context = copy.context;
+  if (context === null || hasSource(context)) {
+    return;
+  }
+  const intent = packet.intent.text.split('\n');
+  requireInput(onlyKeys(context, ['startLine', 'endLine', 'linkLabel']) && packet.intent.snapshot
+    && Number.isSafeInteger(context.startLine) && Number.isSafeInteger(context.endLine)
+    && context.startLine > 0 && context.endLine >= context.startLine
+    && intent[context.startLine - 1]?.trim() && intent[context.endLine - 1]?.trim() && prose(context.linkLabel, 100),
+  'Context must select a cited source, a line range in the frozen goal, or null.');
+}
+
+export function readCandidate(bytes, packet, { opening = false, openingVersion = opening ? 1 : 0 } = {}) {
   requireInput(bytes.length <= 32 * 1024, 'Candidate exceeds 32 KiB.');
   let candidate;
   try {
@@ -35,7 +68,7 @@ export function readCandidate(bytes, packet, { opening = false } = {}) {
   requireInput(candidate?.version === 1 && candidate.caseSha256 === packet.caseSha256 && candidate.comparison === packet.comparison
     && candidate.head === packet.head && candidate.contextSha256 === packet.contextSha256, 'Candidate belongs to a different case, head or packet.');
   const fields = ['version', 'caseSha256', 'contextSha256', 'comparison', 'head', 'changes', 'coverage'];
-  requireInput(onlyKeys(candidate, opening ? [...fields, 'opening'] : fields),
+  requireInput([0, 1, 2].includes(openingVersion) && onlyKeys(candidate, openingVersion ? [...fields, 'opening'] : fields),
     'Unexpected candidate fields.');
   const { changes, coverage } = candidate;
   requireInput(Array.isArray(changes) && changes.length <= 8, 'Expected at most eight candidate changes.');
@@ -63,7 +96,9 @@ export function readCandidate(bytes, packet, { opening = false } = {}) {
       'A file with omitted source cannot claim full assessment.');
     paths.add(item.path);
   }
-  if (opening) {
+  if (openingVersion === 2) {
+    validateContextOpening(candidate.opening, changes, packet);
+  } else if (openingVersion === 1) {
     const view = candidate.opening;
     requireInput(onlyKeys(view, ['introduction', 'leads']) && prose(view.introduction, 360)
       && Array.isArray(view.leads) && view.leads.length <= 2, 'Expected an introduction and at most two lead changes.');
@@ -89,13 +124,34 @@ function sourceLink(pr, { commit, path, startLine, endLine }, label) {
 
 export function renderOpening(packet, { opening, changes, coverage }) {
   const pr = pullRequestLink(packet.repository, packet.pr);
-  const lines = [md(opening.introduction), ''];
-  const leads = new Map(opening.leads.map((lead) => [lead.id, lead.linkLabel]));
-  for (const [id, label] of leads) {
-    const change = changes.find((c) => c.id === id);
-    lines.push(`*${change.kind}* · **${md(change.title)}** ${md(change.consequence)} ${sourceLink(pr, change.sources[0], label)}`, '');
+  const byId = new Map(changes.map((change) => [change.id, change]));
+  const contextual = opening.version === 2;
+  const leads = contextual ? opening.links.slice(0, opening.leadCount) : opening.leads;
+  const other = contextual
+    ? opening.links.slice(opening.leadCount)
+    : changes.filter((c) => !leads.some((lead) => lead.id === c.id)).map((c) => ({ id: c.id, linkLabel: c.title }));
+  const selectedLink = ({ id, source = 1, linkLabel }) => sourceLink(pr, byId.get(id).sources[source - 1], linkLabel);
+  const copy = openingCopy(opening);
+  let introduction = md(copy.introduction);
+  if (contextual) {
+    const pick = copy.context;
+    if (pick === null) {
+      introduction += ' No source was cited for the expected behaviour.';
+    } else if (pick.id) {
+      introduction += ' ' + selectedLink(pick);
+    } else {
+      introduction += ` [${md(pick.linkLabel)}](<${packet.intent.snapshot}?plain=1#L${pick.startLine}-L${pick.endLine}>)`;
+    }
   }
-  if (!leads.size) {
+  const lines = [introduction, ''];
+  if (copy.rationale) {
+    lines.push(md(copy.rationale), '');
+  }
+  for (const pick of leads) {
+    const change = byId.get(pick.id);
+    lines.push(`*${change.kind}* · **${md(change.title)}** ${md(change.consequence)} ${selectedLink(pick)}`, '');
+  }
+  if (!leads.length) {
     lines.push('Wayline selected no change for a first inspection.', '');
   }
 
@@ -113,12 +169,17 @@ export function renderOpening(packet, { opening, changes, coverage }) {
   if (!packet.observations.length) {
     lines.push('No CI or review records were supplied for this comparison.', '');
   }
-  const other = changes.filter((c) => !leads.has(c.id));
   if (other.length) {
     lines.push('<details>', '<summary>Other findings</summary>', '',
-      ...other.map((c) => `- *${c.kind}* · ${md(c.consequence)} ${sourceLink(pr, c.sources[0], c.title)}`), '', '</details>', '');
+      ...other.map((pick) => {
+        const change = byId.get(pick.id);
+        return `- *${change.kind}* · ${md(change.consequence)} ${selectedLink(pick)}`;
+      }), '', '</details>', '');
   }
-  return [...lines, '**After one skim and one click, did the screen take you to the lines you needed? Was a change Wayline picked worth inspecting, and why?**',
+  const question = contextual
+    ? '**After one skim, what does someone expect to happen, where would you look first, and why?**'
+    : '**After one skim and one click, did the screen take you to the lines you needed? Was a change Wayline picked worth inspecting, and why?**';
+  return [...lines, question,
     '', '[Original assessment](candidate.json)', ''].join('\n');
 }
 

@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "caseSha256": "b872d56c0be0d7486ae37369b265b717ab7538076e096a4ce2d8329e8c38db96",
+  "contextSha256": "ba4c7428db3cd72e288698f38e2c6b1a7b5529b016102664950bc6b19cd5cd53",
+  "comparison": "pr-88",
+  "head": "a8b20843edce4edf70b69e2763f32121450a18ff",
+  "opening": {
+    "version": 2,
+    "introduction": {
+      "text": "A user formatting 1001 bytes with the binary option expects 1001 B. The request reports that it instead produced 1000 B.",
+      "link": {
+        "startLine": 4,
+        "endLine": 5,
+        "linkLabel": "Requested binary output for 1001"
+      }
+    },
+    "context": "Inspect the precision calculation first: it determines whether four-digit binary values retain their digits and also applies beyond the reported range. Tests and review records do not establish whether the change passed or was accepted.",
+    "links": [
+      {
+        "id": "precision",
+        "source": 2,
+        "linkLabel": "How is precision chosen after scaling?"
+      },
+      {
+        "id": "binary-expectations",
+        "source": 2,
+        "linkLabel": "What output is asserted for 1001?"
+      },
+      {
+        "id": "large-values",
+        "source": 2,
+        "linkLabel": "What large binary output is now asserted?"
+      },
+      {
+        "id": "additional-tests",
+        "source": 1,
+        "linkLabel": "What large decimal output is tested?"
+      }
+    ],
+    "leadCount": 2
+  },
+  "changes": [
+    {
+      "id": "precision",
+      "kind": "behaviour",
+      "title": "Choose precision from the scaled integer length",
+      "consequence": "Four-digit scaled values can retain four significant digits; larger scaled values can also display more digits than before.",
+      "intentLines": [5, 6, 7, 8, 9, 14],
+      "intentRelation": "Addresses rounding of the reported binary values while applying the precision rule more broadly.",
+      "sources": [
+        {
+          "commit": "4186190a6d66fead27427b0c6d92b5a5b044b990",
+          "path": "index.js",
+          "startLine": 141,
+          "endLine": 143
+        },
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "index.js",
+          "startLine": 141,
+          "endLine": 144
+        }
+      ],
+      "uncertainty": "The excerpt does not establish all inputs reaching this branch or the effects of locale options and numeric extremes.",
+      "question": "Is retaining every integer digit in scaled values intended outside the reported binary range?"
+    },
+    {
+      "id": "binary-expectations",
+      "kind": "contract",
+      "title": "Update binary tests to expect 1001 B",
+      "consequence": "The tests now specify the requested result for both number and bigint inputs at 1001.",
+      "intentLines": [5, 11, 12],
+      "intentRelation": "Directly reflects the reported expected output for one input.",
+      "sources": [
+        {
+          "commit": "4186190a6d66fead27427b0c6d92b5a5b044b990",
+          "path": "test.js",
+          "startLine": 151,
+          "endLine": 152
+        },
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "test.js",
+          "startLine": 159,
+          "endLine": 160
+        }
+      ],
+      "uncertainty": "The changed excerpt does not add assertions for the other reported inputs; whether tests ran is unknown.",
+      "question": "Should the remaining reported examples be added as regression tests?"
+    },
+    {
+      "id": "large-values",
+      "kind": "contract",
+      "title": "Expect more digits for large binary values",
+      "consequence": "The tests specify 827181 YiB for a large input where they previously specified 827000 YiB; corresponding binary bit assertions are added.",
+      "intentLines": [7, 8, 9, 14],
+      "intentRelation": "Extends the precision change beyond the reported range of scaled values.",
+      "sources": [
+        {
+          "commit": "4186190a6d66fead27427b0c6d92b5a5b044b990",
+          "path": "test.js",
+          "startLine": 155,
+          "endLine": 156
+        },
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "test.js",
+          "startLine": 163,
+          "endLine": 164
+        },
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "test.js",
+          "startLine": 180,
+          "endLine": 181
+        }
+      ],
+      "uncertainty": "The request does not specify the desired precision for values this large.",
+      "question": "Should large binary outputs retain these additional digits?"
+    },
+    {
+      "id": "additional-tests",
+      "kind": "routine",
+      "title": "Add large decimal and locale formatting assertions",
+      "consequence": "Reviewers have examples of the broader precision rule for decimal units, bits and locale formatting.",
+      "intentLines": [14],
+      "intentRelation": "Checks cases outside the reported binary range affected by the shared precision rule.",
+      "sources": [
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "test.js",
+          "startLine": 50,
+          "endLine": 50
+        },
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "test.js",
+          "startLine": 71,
+          "endLine": 71
+        },
+        {
+          "commit": "a8b20843edce4edf70b69e2763f32121450a18ff",
+          "path": "test.js",
+          "startLine": 144,
+          "endLine": 144
+        }
+      ],
+      "uncertainty": "The selected assertions illustrate the added cases; they do not establish test execution or all locale behaviour.",
+      "question": null
+    }
+  ],
+  "coverage": [
+    {
+      "path": "index.js",
+      "state": "assessed",
+      "note": "The changed precision calculation is assessed; unchanged surrounding code is outside the supplied excerpt."
+    },
+    {
+      "path": "test.js",
+      "state": "assessed",
+      "note": "Changed assertions are accounted for, including routine large-value and locale examples; unchanged outer lines were cropped."
+    }
+  ]
+}

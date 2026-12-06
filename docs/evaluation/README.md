@@ -2,7 +2,7 @@
 
 [Issue #26](https://github.com/ajfisher/wayline/issues/26) prepares an independent comparison for [experiment #18](https://github.com/ajfisher/wayline/issues/18). Measure how many consequential changes a candidate identifies, how many it explains with relevant source, and what work a human still needs to reach a defensible decision.
 
-The fresh reading trial uses a four-file PR that AJ had never reviewed. [Wayline’s generated screen](cli-truncate-19/opening-screen.md) · [Blind run and replay](cli-truncate-19/README.md)
+On cli-truncate #19, AJ found a change worth inspecting but had to open the upstream PR for the example that explained it. The next trial, pretty-bytes #88, gives the assessor a separate link for the expected behaviour and lets it choose where to inspect first. [Reviewed cli-truncate screen and feedback](cli-truncate-19/README.md) · [Next opening screen](pretty-bytes-88/opening-screen.md)
 
 ## AJ’s independent pass
 
