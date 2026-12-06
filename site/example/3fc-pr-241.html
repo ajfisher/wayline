@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ajfisher/3fc · PR #241 · Wayline review</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --bg:#f5f6f8;
+  --paper:#fff;
+  --ink:#1d2839;
+  --muted:#536176;
+  --line:#e0e5ed;
+  --accent:#315fa4;
+  --tint:#f0f4fa;
+  --good:#247449;
+  --caution:#8b5b15;
+  font:15px/1.5 system-ui,sans-serif
+}
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink)
+}
+main {
+  max-width:1160px;
+  margin:24px auto;
+  padding:28px 32px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow-wrap:anywhere
+}
+a {
+  color:var(--accent);
+  text-underline-offset:3px
+}
+a:focus-visible,summary:focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:4px
+}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:18px
+}
+h1 {
+  font-size:23px;
+  line-height:1.25;
+  margin:0
+}
+h1 a {
+  color:inherit;
+  text-decoration:none
+}
+h1 a:hover {
+  text-decoration:underline
+}
+.commit {
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:13px
+}
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px
+}
+.button {
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  text-decoration:none;
+  white-space:nowrap;
+  font-size:13px;
+  min-height:40px
+}
+.volume {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:8px 22px;
+  margin:22px 0 24px
+}
+.volume strong {
+  font-size:28px;
+  letter-spacing:-.7px
+}
+.volume span {
+  font-size:19px;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums
+}
+.overview {
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  grid-template-areas:"distribution evidence" "starting evidence" "touchpoints evidence";
+  gap:24px 30px
+}
+.distribution {
+  grid-area:distribution
+}
+.starting {
+  grid-area:starting
+}
+.touchpoints {
+  grid-area:touchpoints
+}
+.evidence {
+  grid-area:evidence;
+  align-self:start;
+  background:var(--tint);
+  border-radius:10px;
+  padding:20px
+}
+h2 {
+  font-size:17px;
+  line-height:1.3;
+  margin:0 0 12px
+}
+h3 {
+  font-size:16px
+}
+.caption {
+  font-size:12px;
+  color:var(--muted);
+  margin:9px 0 0
+}
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:baseline
+}
+.section-heading a {
+  font-size:12px;
+  white-space:nowrap
+}
+.distribution-bar {
+  display:flex;
+  height:10px;
+  gap:3px;
+  border-radius:6px;
+  overflow:hidden;
+  margin:16px 0
+}
+.distribution-bar span {
+  flex-basis:0;
+  min-width:1px
+}
+.color-0 {
+  background:#4c75b8
+}
+.color-1 {
+  background:#778eab
+}
+.color-2 {
+  background:#5d998c
+}
+.color-3 {
+  background:#a98b58
+}
+.color-4 {
+  background:#9079ab
+}
+.color-5 {
+  background:#7d858f
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px
+}
+th,td {
+  padding:8px 0;
+  text-align:right;
+  border-bottom:1px solid var(--line);
+  vertical-align:top
+}
+thead th {
+  font-size:11px;
+  font-weight:500;
+  color:var(--muted)
+}
+th:first-child {
+  text-align:left;
+  padding-right:10px
+}
+tbody th {
+  font-weight:550
+}
+.swatch {
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:2px;
+  margin-right:8px
+}
+.numeric small {
+  display:block;
+  font-size:10px;
+  white-space:normal;
+  color:var(--muted)
+}
+.phone-more {
+  display:none
+}
+.numeric {
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums
+}
+td {
+  padding-left:10px
+}
+ul {
+  padding-left:20px
+}
+li {
+  margin:5px 0
+}
+.observations,.file-list {
+  list-style:none;
+  padding:0;
+  margin:0
+}
+.observation {
+  display:flex;
+  gap:10px;
+  margin:0 0 13px;
+  font-size:14px
+}
+.marker {
+  flex:0 0 19px;
+  width:19px;
+  height:19px;
+  line-height:17px;
+  margin-top:2px;
+  border:1px solid currentColor;
+  border-radius:50%;
+  text-align:center;
+  font-weight:650;
+  font-size:12px;
+  color:var(--muted)
+}
+.positive .marker {
+  color:var(--good)
+}
+.attention .marker {
+  color:var(--caution)
+}
+.judgement {
+  border-top:1px solid var(--line);
+  padding-top:16px;
+  margin-top:16px
+}
+.judgement h2 {
+  font-size:15px;
+  margin-bottom:8px
+}
+.judgement p {
+  margin:0;
+  font-size:14px
+}
+.gaps {
+  font-size:13px;
+  padding-left:18px;
+  margin:0 0 16px;
+  color:var(--caution)
+}
+.requested {
+  margin-top:14px;
+  font-size:12px;
+  color:var(--muted)
+}
+.requested summary {
+  font-weight:550
+}
+.requested p {
+  margin:8px 0
+}
+.file-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  margin:0
+}
+.file-name {
+  font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+  display:block
+}
+.file-name a {
+  color:var(--ink)
+}
+.file-meta {
+  display:block;
+  font-size:12px;
+  margin-top:3px;
+  color:var(--muted)
+}
+.file-scale {
+  font-size:12px;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums
+}
+.audit {
+  border-top:1px solid var(--line);
+  margin-top:24px;
+  padding-top:4px
+}
+.audit>summary {
+  padding:14px 0;
+  min-height:48px;
+  font-weight:600
+}
+.audit p {
+  font-size:13px;
+  color:var(--muted)
+}
+summary {
+  cursor:pointer
+}
+pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:12px
+}
+.audit section {
+  border-top:1px solid var(--line);
+  padding-top:4px;
+  font-size:13px
+}
+.audit li {
+  margin:7px 0
+}
+.audit details summary {
+  min-height:36px;
+  padding:6px 0
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#14191f;
+    --paper:#1c232b;
+    --ink:#e0e7ee;
+    --muted:#a9b6c5;
+    --line:#374350;
+    --accent:#9cbee9;
+    --tint:#242e39;
+    --good:#80c6a0;
+    --caution:#e1b777
+  }
+}
+@media(max-width:720px) {
+  main {
+    margin:0;
+    border:0;
+    border-radius:0;
+    padding:16px 18px
+  }
+  header {
+    display:block
+  }
+  h1 {
+    font-size:21px
+  }
+  nav {
+    margin-top:8px
+  }
+  .button {
+    min-height:44px;
+    padding:11px 10px
+  }
+  .volume {
+    margin:14px 0;
+    gap:4px 14px
+  }
+  .volume strong {
+    font-size:25px
+  }
+  .volume span {
+    font-size:16px
+  }
+  .overview {
+    display:flex;
+    flex-direction:column;
+    gap:18px
+  }
+  .evidence {
+    padding:14px;
+    width:100%
+  }
+  .starting .file-row:nth-child(n+3) {
+    display:none
+  }
+  .phone-more {
+    display:block
+  }
+  .observation {
+    margin-bottom:10px
+  }
+  .judgement {
+    margin-top:12px;
+    padding-top:12px
+  }
+  h2 {
+    font-size:16px
+  }
+  .caption {
+    font-size:11px
+  }
+  table {
+    font-size:12px
+  }
+  th,td {
+    padding-top:6px;
+    padding-bottom:6px
+  }
+  td {
+    padding-left:7px
+  }
+  .swatch {
+    margin-right:5px
+  }
+  .file-row {
+    gap:8px;
+    padding:8px 0
+  }
+  .file-name {
+    font-size:12px
+  }
+  .file-scale {
+    font-size:11px
+  }
+  .audit>summary,.requested>summary {
+    min-height:44px
+  }
+}
+@media print {
+  body {
+    background:#fff
+  }
+  main {
+    margin:0;
+    max-width:none;
+    border:0;
+    padding:0
+  }
+  .evidence {
+    break-inside:avoid
+  }
+}
+</style></head><body><main>
+<header>
+<div><h1><a href="https://github.com/ajfisher/3fc/pull/241">ajfisher/3fc · PR #241</a></h1><p class="commit">Selected commit <code>fd30603</code></p></div>
+<nav aria-label="Review navigation"><a class="button" href="https://github.com/ajfisher/3fc/pull/241">Open pull request</a><a class="button" href="https://github.com/ajfisher/3fc/pull/241/files">Live PR diff</a><a href="#all-files" class="button">All files</a></nav>
+</header>
+<p class="volume"><strong>7 files changed</strong><span>+360 / −66 lines</span></p>
+<div class="overview">
+<section class="distribution" aria-labelledby="distribution-title"><h2 id="distribution-title">Where changes are</h2>
+<div class="distribution-bar" aria-hidden="true"><span class="color-0" style="flex-grow:232"></span><span class="color-1" style="flex-grow:128"></span></div>
+<table><thead><tr><th scope="col">Purpose</th><th scope="col">Files</th><th scope="col">Measured lines</th><th scope="col">Share</th></tr></thead><tbody><tr><th scope="row"><span class="swatch color-0"></span>Tests and fixtures</th>
+<td>3</td><td class="numeric">+232 / −13</td><td>64%</td></tr>
+<tr><th scope="row"><span class="swatch color-1"></span>Application code</th>
+<td>4</td><td class="numeric">+128 / −53</td><td>36%</td></tr></tbody></table>
+<p class="caption">Share of measured additions, from merge base to selected head.</p></section>
+<section class="starting" aria-labelledby="starting-title"><div class="section-heading"><h2 id="starting-title">Starting points by change volume</h2><a href="#all-files">All files</a></div>
+<p class="caption">Ordered by measured additions + deletions.</p>
+<ul class="file-list"><li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/tests/repository.test.ts">api/src/tests/repository.test.ts</a></span>
+<span class="file-meta">Tests and fixtures</span></div>
+<span class="file-scale">+181 / −0</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/data/repository.ts">api/src/data/repository.ts</a></span>
+<span class="file-meta">Application code</span></div>
+<span class="file-scale">+103 / −13</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/player-reads.ts">api/src/player-reads.ts</a></span>
+<span class="file-meta">Application code</span></div>
+<span class="file-scale">+12 / −23</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/tests/lambda-core.test.ts">api/src/tests/lambda-core.test.ts</a></span>
+<span class="file-meta">Tests and fixtures</span></div>
+<span class="file-scale">+35 / −0</span></li></ul>
+<p class="caption phone-more">2 more starting files in <a href="#all-files">All files</a>.</p></section>
+<aside class="evidence" aria-label="Evidence and unknowns"><h2>Observed checks and reviews</h2>
+<ul class="observations"><li class="observation unknown"><span class="marker" aria-hidden="true">?</span><span>9 observed CI checks · 8 succeeded, 1 unknown execution. GitHub reported 1 cancelled.</span></li><li class="observation positive"><span class="marker" aria-hidden="true">✓</span><span><a href="https://github.com/ajfisher/3fc/pull/241#issuecomment-6262224163">Codex reported no findings on this head.</a></span></li></ul>
+<div class="judgement"><h2>Needs human judgement</h2><p>Behavioural correctness has not been assessed. Check the changes against the requirements.</p></div>
+<details class="requested"><summary>Requested file ranges</summary><p>4 of 4 explicitly requested file ranges located at the selected commit.</p><p>These are files and lines explicitly selected for this report. Their relevance to the intended behaviour remains unassessed.</p></details>
+</aside>
+
+</div>
+<details id="all-files" class="audit"><summary>All 7 listed changed files</summary>
+<p>Links open the committed file. Deleted files open their version before deletion. Publication of local Git objects to GitHub remains unverified.</p><ul class="file-list"><li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/data/repository.ts">api/src/data/repository.ts</a></span>
+<span class="file-meta">Application code</span></div>
+<span class="file-scale">+103 / −13</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/lambda-core.ts">api/src/lambda-core.ts</a></span>
+<span class="file-meta">Application code</span></div>
+<span class="file-scale">+7 / −9</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/player-reads.ts">api/src/player-reads.ts</a></span>
+<span class="file-meta">Application code</span></div>
+<span class="file-scale">+12 / −23</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/server.ts">api/src/server.ts</a></span>
+<span class="file-meta">Application code</span></div>
+<span class="file-scale">+6 / −8</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/tests/lambda-core.test.ts">api/src/tests/lambda-core.test.ts</a></span>
+<span class="file-meta">Tests and fixtures</span></div>
+<span class="file-scale">+35 / −0</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/tests/player-reads.test.ts">api/src/tests/player-reads.test.ts</a></span>
+<span class="file-meta">Tests and fixtures</span></div>
+<span class="file-scale">+16 / −13</span></li>
+<li class="file-row"><div><span class="file-name"><a href="https://github.com/ajfisher/3fc/blob/fd306038cf733c37811771c110e4762761e89a6b/api/src/tests/repository.test.ts">api/src/tests/repository.test.ts</a></span>
+<span class="file-meta">Tests and fixtures</span></div>
+<span class="file-scale">+181 / −0</span></li></ul></details>
+<details class="audit" id="evidence-details"><summary>Detailed evidence, comparison and review history</summary>
+<section><h3>Review briefing</h3><ul><li>Selected ajfisher/3fc PR #241 @ fd306038cf733c37811771c110e4762761e89a6b </li>
+<li>PR comparison stable · initial head fd306038cf733c37811771c110e4762761e89a6b · rechecked fd306038cf733c37811771c110e4762761e89a6b </li>
+<li>Review collection complete; recheck stable. CI collection complete; recheck stable. </li>
+<li>CI results: 9 checks observed (8 successful, 1 unknown execution). GitHub reported 1 cancelled. </li>
+<li>Review records observed: 2 current-head, 0 historical, 0 with unknown currency. </li>
+<li>Review threads observed: 0 current-head, 0 historical, 0 with unknown currency. 0 open or uncertain; 0 marked resolved by GitHub. </li>
+<li>Verified clean Codex receipts on the current head: 1. Behavioural acceptance is unassessed. </li></ul></section>
+<section><h3>Change summary</h3><ul><li>7 changed files · +360/−66. </li>
+<li>File comparison complete · PR base 155b4d8ecc876cc8b060a217a3b3af9a14032003 · local merge base 155b4d8ecc876cc8b060a217a3b3af9a14032003 → selected head fd306038cf733c37811771c110e4762761e89a6b. Renames appear as a deletion and an addition. </li>
+<li>GitHub PR file count: 7. </li>
+<li>Selected file ranges: 4 of 4 found at this commit. </li>
+<li>Selected file ranges are files and line numbers explicitly selected when generating this report. </li>
+<li>Selected file ranges cover 4 of the 7 changed files. </li>
+<li>Review comments are attached to 0 files in this listing. </li>
+<li>File sizes and groups help you find changes. Whether those changes meet the requirements still needs assessment. </li>
+<li>Tests and fixtures — 3 files · +232/−13 (64% of additions) </li>
+<li>Application and library source — 4 files · +128/−53 (36% of additions) </li></ul></section>
+<section><h3>Changed files by purpose</h3><ul><li>Tests and fixtures <details><summary>Changed files (3)</summary><ul><li>M api/src/tests/lambda-core.test.ts · +35/−0 </li><li>M api/src/tests/player-reads.test.ts · +16/−13 · selected lines 96–128 </li><li>M api/src/tests/repository.test.ts · +181/−0 · selected lines 505–685 </li></ul></details></li>
+<li>Application and library source <details><summary>Changed files (4)</summary><ul><li>M api/src/data/repository.ts · +103/−13 · selected lines 3513–3592 </li><li>M api/src/lambda-core.ts · +7/−9 </li><li>M api/src/player-reads.ts · +12/−23 · selected lines 79–92 </li><li>M api/src/server.ts · +6/−8 </li></ul></details></li></ul></section>
+<section><h3>Open and uncertain threads</h3><ul><li>No open threads observed in this collection. </li></ul></section>
+<section><h3>Review provenance</h3><ul><li>codex-summary v1 6262147113 — chatgpt-codex-connector[bot] (Bot, actor 199175422, app 1144995) | completed / completed / no-findings-reported | verified App-origin status; later editor unverified; current, selected subject (fd306038cf733c37811771c110e4762761e89a6b) | 2026-10-19T07:36:30Z; updated 2026-10-19T07:41:34Z; edit edited <a href="https://github.com/ajfisher/3fc/pull/241#issuecomment-6262147113">View original record</a></li>
+<li>codex-receipt v1 6262224163 — chatgpt-codex-connector[bot] (Bot, actor 199175422, app 1144995) | receipt / completed / reported-clean | verified provenance; current, selected subject (fd306038cf733c37811771c110e4762761e89a6b; reported prefix fd306038cf) | 2026-10-19T07:41:32Z; updated 2026-10-19T07:41:32Z; edit unchanged | corroborating summary 6262147113 <a href="https://github.com/ajfisher/3fc/pull/241#issuecomment-6262224163">View original record</a></li></ul></section>
+<section><h3>Resolved threads</h3><ul><li>None captured. </li></ul></section></details>
+<details class="audit"><summary>Requested ranges, CI and repository inventory</summary><pre>Wayline — read-only repository and evidence inspection (not a gate assessment)
+Repository: ajfisher/3fc | HEAD: fd306038cf733c37811771c110e4762761e89a6b
+Branch: codex/player-view-batching | base: a13813f4e578670cc6e0190fe87e9d36d744e9cb | dirty: false
+GitHub metadata access (inventory probe): accessible
+PRESENT .github/review-policy.yml [policy; preserve]
+PRESENT .github/workflows/deploy-prod.yml [workflow; preserve]
+PRESENT .github/workflows/deploy-qa.yml [workflow, qa; preserve]
+PRESENT .github/workflows/pr-checks.yml [workflow; preserve]
+PRESENT .github/workflows/review-gate.yml [workflow; preserve]
+ABSENT .wayline/config.json [wayline-config; not present]
+PRESENT AGENTS.md [guidance; preserve]
+PRESENT Makefile [quality-tooling; preserve]
+PRESENT README.md [intent; preserve]
+PRESENT docs/architecture/invariants.md [intent; preserve]
+PRESENT docs/decisions/0001-risk-based-pull-request-review.md [intent; preserve]
+PRESENT docs/design/action-menu-review.md [intent; preserve]
+PRESENT docs/design/copy-states.md [intent; preserve]
+PRESENT docs/design/foundation-review.md [intent; preserve]
+PRESENT docs/design/frontend-redesign.md [intent; preserve]
+PRESENT docs/design/join-unassigned-review.md [intent; preserve]
+PRESENT docs/design/live-scoring-review.md [intent; preserve]
+PRESENT docs/design/match-flow-polish.md [intent; preserve]
+PRESENT docs/design/match-refresh-review.md [intent; preserve]
+PRESENT docs/design/match-roster-review.md [intent; preserve]
+PRESENT docs/design/organiser-shell-review.md [intent; preserve]
+PRESENT docs/design/player-combine-usability-review.md [intent; preserve]
+PRESENT docs/design/player-consolidation-review.md [intent; preserve]
+PRESENT docs/design/player-directory-cutover-review.md [intent; preserve]
+PRESENT docs/design/player-directory-review.md [intent; preserve]
+PRESENT docs/design/player-identity-acceptance.md [intent; preserve]
+PRESENT docs/design/player-identity-delivery.md [intent; preserve]
+PRESENT docs/design/player-identity-final-review.md [intent; preserve]
+PRESENT docs/design/player-picker-search-review.md [intent; preserve]
+PRESENT docs/design/player-production-preflight-review.md [intent; preserve]
+PRESENT docs/design/player-profile-brief.md [intent; preserve]
+PRESENT docs/design/player-profile-delivery.md [intent; preserve]
+PRESENT docs/design/player-proof-review.md [intent; preserve]
+PRESENT docs/design/player-row-consistency-review.md [intent; preserve]
+PRESENT docs/design/results-entry-review.md [intent; preserve]
+PRESENT docs/design/returning-player-join-review.md [intent; preserve]
+PRESENT docs/design/scoreboard-consistency-review.md [intent; preserve]
+PRESENT docs/design/screen-read-model-delivery.md [intent; preserve]
+PRESENT docs/design/season-import-production-review.md [intent; preserve]
+PRESENT docs/design/season-import-rehearsal-review.md [intent; preserve]
+PRESENT docs/design/sign-out-review.md [intent; preserve]
+PRESENT docs/design/stack-acceptance.md [intent; preserve]
+PRESENT docs/review-process.md [intent; preserve]
+PRESENT docs/runbooks/player-profiles-qa.md [qa; preserve]
+PRESENT docs/spec.md [intent; preserve]
+PRESENT infra/qa/.terraform.lock.hcl [qa; preserve]
+PRESENT infra/qa/auth.auto.tfvars.example [qa; preserve]
+PRESENT infra/qa/backend.tf [qa; preserve]
+PRESENT infra/qa/main.tf [qa; preserve]
+PRESENT infra/qa/outputs.tf [qa; preserve]
+PRESENT infra/qa/variables.tf [qa; preserve]
+PRESENT package.json [quality-tooling; preserve]
+PRESENT scripts/qa/player-history-audit.mjs [qa; preserve]
+PRESENT scripts/qa/player-profile-acceptance.mjs [qa; preserve]
+PRESENT scripts/qa/player-profile-provenance.mjs [qa; preserve]
+PRESENT scripts/review-gate/policy.mjs [policy; preserve]
+PRESENT scripts/review-gate/validate-policy.mjs [policy; preserve]
+PRESENT scripts/tests/player-profile-qa.test.mjs [qa; preserve]
+PRESENT tests/e2e/qa-auth-sign-out.spec.ts [qa; preserve]
+Intent pointers (discovered; targets unverified):
+  source: README.md | type: document | target: docs/player-history-operations.md
+  source: docs/design/action-menu-review.md | type: document | target: docs/architecture/action-menus.md
+  source: docs/design/action-menu-review.md | type: document | target: docs/design/copy-states.md
+  source: docs/design/action-menu-review.md | type: document | target: docs/design/frontend-redesign.md
+  source: docs/design/action-menu-review.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/147
+  source: docs/design/action-menu-review.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/145
+  source: docs/design/live-scoring-review.md | type: document | target: docs/architecture/live-scoring.md
+  source: docs/design/live-scoring-review.md | type: document | target: docs/design/frontend-redesign.md
+  source: docs/design/live-scoring-review.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/135
+  source: docs/design/live-scoring-review.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/148
+  source: docs/design/match-refresh-review.md | type: document | target: docs/design/stack-acceptance.md
+  source: docs/design/match-refresh-review.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/155
+  source: docs/design/match-refresh-review.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/156
+  source: docs/design/match-roster-review.md | type: document | target: docs/architecture/match-roster.md
+  source: docs/design/organiser-shell-review.md | type: document | target: docs/architecture/organiser-shell.md
+  source: docs/design/player-identity-acceptance.md | type: document | target: docs/design/player-identity-delivery.md
+  source: docs/design/player-identity-acceptance.md | type: document | target: docs/runbooks/player-claim-proof.md
+  source: docs/design/player-identity-acceptance.md | type: document | target: docs/runbooks/player-consolidation.md
+  source: docs/design/player-identity-acceptance.md | type: document | target: docs/runbooks/player-identity-directory.md
+  source: docs/design/player-identity-acceptance.md | type: document | target: docs/runbooks/returning-player-join.md
+  source: docs/design/player-identity-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/168
+  source: docs/design/player-identity-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/157
+  source: docs/design/player-identity-final-review.md | type: document | target: docs/design/player-identity-acceptance.md
+  source: docs/design/player-profile-brief.md | type: document | target: docs/design/player-profile-delivery.md
+  source: docs/design/player-profile-delivery.md | type: document | target: docs/decisions/0002-player-profile-authority-and-achievements.md
+  source: docs/design/player-profile-delivery.md | type: document | target: docs/design/player-profile-brief.md
+  source: docs/design/player-profile-delivery.md | type: document | target: docs/runbooks/player-profiles-qa.md
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/139
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/199
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/200
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/201
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/202
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/203
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/issues/37
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/204
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/205
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/206
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/209
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/210
+  source: docs/design/player-profile-delivery.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/211
+  source: docs/design/season-import-production-review.md | type: document | target: docs/runbooks/season-import-production.md
+  source: docs/design/season-import-rehearsal-review.md | type: document | target: docs/runbooks/season-import-rehearsal.md
+  source: docs/design/sign-out-review.md | type: document | target: docs/architecture/session-sign-out.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/action-menu-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/foundation-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/join-unassigned-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/live-scoring-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/match-flow-polish.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/match-refresh-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/match-roster-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/organiser-shell-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/results-entry-review.md
+  source: docs/design/stack-acceptance.md | type: document | target: docs/design/sign-out-review.md
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/141
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/142
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/143
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/144
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/145
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/148
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/149
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/150
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/154
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/155
+  source: docs/design/stack-acceptance.md | type: github-work-item | target: https://github.com/ajfisher/3fc/pull/156
+  source: docs/review-process.md | type: document | target: docs/decisions/0001-risk-based-pull-request-review.md
+  source: docs/spec.md | type: document | target: docs/architecture/session-sign-out.md
+Package script names (not executed):
+  package.json: build, clean, contracts:check, lint, review-policy:check, smoke:m2, smoke:m2:playwright, test, test:ops, test:review-gate, typecheck
+INFO FILE_NOT_INSPECTED (absent) .wayline/config.json: Control/configuration content was not inspected.
+INFO CONFIG_ABSENT (absent) .wayline/config.json: No Wayline configuration; inspection does not require creating one.
+Inventory: Working-tree inventory, not immutable source evidence.
+Inventory: Nested submodule dirty state is not inspected; configured Git filters leave dirty state unknown.
+Inventory: Control pointers only: requirements and enforcement are unknown.
+Inventory: No check/review evidence, behavioural acceptance or GitHub write authority is assessed.
+Evidence (read-only): ajfisher/3fc @ fd306038cf733c37811771c110e4762761e89a6b
+Comparison: github-pull-request #241 stable | initial fd306038cf733c37811771c110e4762761e89a6b | rechecked fd306038cf733c37811771c110e4762761e89a6b
+Selected file ranges (committed files):
+Files and line numbers explicitly selected when generating this report.
+  api/src/data/repository.ts:3513-3592 | valid/resolved/matched/current | provenance verified | blob 7804353d921aa4c7897a16231cd09c1d2e503325, 7368 lines
+  api/src/player-reads.ts:79-92 | valid/resolved/matched/current | provenance verified | blob c21bb0f52a89a7a141188fe8235eb0d935ffe81d, 96 lines
+  api/src/tests/player-reads.test.ts:96-128 | valid/resolved/matched/current | provenance verified | blob 768ed1714e6d799e15da9c39d36021f179a3ac84, 157 lines
+  api/src/tests/repository.test.ts:505-685 | valid/resolved/matched/current | provenance verified | blob 523c33a8af38e45f82cf33624d34e987b6167689, 7688 lines
+Source provenance describes local Git object verification; publication to GitHub is unverified.
+Source has no execution outcome.
+GitHub CI collection (associated commit): complete; refresh stable
+  evaluate-review-gate | check 117943310266 | completed/cancelled (unknown) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/review-gate.yml #315913392, run 39217072926 attempt 1, job 117943310266; PR association reported
+  lint | check 117943312190 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/pr-checks.yml #237172903, run 39217073978 attempt 1, job 117943312190; PR association reported
+  unit | check 117943312348 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/pr-checks.yml #237172903, run 39217073978 attempt 1, job 117943312348; PR association reported
+  contracts | check 117943312794 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/pr-checks.yml #237172903, run 39217073978 attempt 1, job 117943312794; PR association reported
+  deploy-qa | check 117943349789 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/deploy-qa.yml #237174407, run 39217085145 attempt 1, job 117943349789; PR association reported
+  review-gate | check 117943363063 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/review-gate.yml #315913392, run 39217072926 attempt 1, job 117943363063; PR association reported
+  merge-gate | check 117944345493 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/pr-checks.yml #237172903, run 39217073978 attempt 1, job 117944345493; PR association reported
+  evaluate-review-gate | check 117946903628 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/review-gate.yml #315913392, run 39218178823 attempt 1, job 117946903628; PR association reported
+  evaluate-review-gate | check 117947271817 | completed/success (success) | resolved/matched/current | github-actions app 15368 (verified) | .github/workflows/review-gate.yml #315913392, run 39218290504 attempt 1, job 117947271817; PR association reported
+GitHub head association does not establish which tree ran or whether a check is required.
+Behavioural correspondence is unknown; no gate or acceptance assessed.</pre></details>
+</main></body></html>
