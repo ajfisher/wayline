@@ -183,6 +183,14 @@ test('a context link and each inspection link can answer different questions wit
   assert.ok(screen.split('<summary>Other findings</summary>')[1].includes(`[Read the previous output](<${blob}${e.base}/deleted.txt#L1-L1>)`));
   const goal = { startLine: 1, endLine: 3, linkLabel: 'Read the requested output' };
   assert.ok(renderOpening(p, read({ context: goal })).includes(`[Read the requested output](<${snapshot}?plain=1#L1-L3>)`));
+  const grouped = { introduction: { text: opening.introduction, link: context }, context: 'Check the decision before relying on the output.' };
+  const groupedScreen = renderOpening(p, read(grouped));
+  assert.equal(groupedScreen, screen.replace('\n\n', '\n\n' + grouped.context + '\n\n'));
+  for (const invalid of [{ ...grouped, context: undefined }, { ...grouped, context: 'https://example.org' },
+    { ...grouped, introduction: { ...grouped.introduction, url: 'https://example.org' } },
+    { ...grouped, introduction: { ...grouped.introduction, link: { ...context, source: 90 } } }]) {
+    assert.throws(() => read(invalid), /Expected an introduction|Context must select/);
+  }
   const unknown = renderOpening(p, read({ context: null, leadCount: 0 }));
   assert.match(unknown, /No source was cited for the expected behaviour/);
   assert.match(unknown, /Wayline selected no change for a first inspection/);

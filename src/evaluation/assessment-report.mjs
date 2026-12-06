@@ -24,9 +24,19 @@ function citedExcerpt(packet, value) {
   return side?.state === 'included' && range.startLine >= side.startLine && range.endLine <= side.endLine;
 }
 
+// The first trial response grouped its example link with the introduction and supplied its rationale separately.
+function openingCopy(view) {
+  if (onlyKeys(view?.introduction, ['text', 'link'])) {
+    return { introduction: view.introduction.text, context: view.introduction.link, rationale: view.context };
+  }
+  return { introduction: view?.introduction, context: view?.context };
+}
+
 function validateContextOpening(view, changes, packet) {
+  const copy = openingCopy(view);
   requireInput(onlyKeys(view, ['version', 'introduction', 'context', 'links', 'leadCount']) && view.version === 2
-    && prose(view.introduction, 360) && Array.isArray(view.links) && view.links.length === changes.length
+    && prose(copy.introduction, 360) && (!Object.hasOwn(copy, 'rationale') || prose(copy.rationale, 360))
+    && Array.isArray(view.links) && view.links.length === changes.length
     && Number.isSafeInteger(view.leadCount) && view.leadCount >= 0 && view.leadCount <= Math.min(2, view.links.length),
   'Expected an introduction, a link per change and at most two leads.');
   const sourcesById = new Map(changes.map((change) => [change.id, change.sources]));
@@ -35,7 +45,7 @@ function validateContextOpening(view, changes, packet) {
     && prose(pick.linkLabel, 100);
   requireInput(view.links.every(hasSource) && new Set(view.links.map((pick) => pick.id)).size === changes.length,
     'Each change needs one distinct selection from its cited sources.');
-  const context = view.context;
+  const context = copy.context;
   if (context === null || hasSource(context)) {
     return;
   }
@@ -121,9 +131,10 @@ export function renderOpening(packet, { opening, changes, coverage }) {
     ? opening.links.slice(opening.leadCount)
     : changes.filter((c) => !leads.some((lead) => lead.id === c.id)).map((c) => ({ id: c.id, linkLabel: c.title }));
   const selectedLink = ({ id, source = 1, linkLabel }) => sourceLink(pr, byId.get(id).sources[source - 1], linkLabel);
-  let introduction = md(opening.introduction);
+  const copy = openingCopy(opening);
+  let introduction = md(copy.introduction);
   if (contextual) {
-    const pick = opening.context;
+    const pick = copy.context;
     if (pick === null) {
       introduction += ' No source was cited for the expected behaviour.';
     } else if (pick.id) {
@@ -133,6 +144,9 @@ export function renderOpening(packet, { opening, changes, coverage }) {
     }
   }
   const lines = [introduction, ''];
+  if (copy.rationale) {
+    lines.push(md(copy.rationale), '');
+  }
   for (const pick of leads) {
     const change = byId.get(pick.id);
     lines.push(`*${change.kind}* · **${md(change.title)}** ${md(change.consequence)} ${selectedLink(pick)}`, '');
