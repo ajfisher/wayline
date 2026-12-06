@@ -6,7 +6,7 @@ import { readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { prepareAssessment } from '../src/evaluation/assessment-context.mjs';
-import { readCandidate, renderAssessment } from '../src/evaluation/assessment-report.mjs';
+import { readCandidate, renderAssessment, renderOpening } from '../src/evaluation/assessment-report.mjs';
 import { evaluateChanges } from '../src/evaluation/compare.mjs';
 import { git, preservationSnapshot, repository, write } from './helpers.mjs';
 
@@ -66,7 +66,7 @@ test('exports pinned before/after bytes with explicit omissions and no private w
   observations.head = base;
   await assert.rejects(prepare(), /observation head/);
   observations.head = head;
-  await assert.rejects(prepareAssessment(root, json(fixture), Buffer.from('locally edited goal'), observations, 'wrong-digest'), /#26 baseline/);
+  await assert.rejects(prepareAssessment(root, json(fixture), Buffer.from('locally edited goal'), observations, 'wrong-digest'), /frozen baseline/);
   fixture.comparisons['pr-15'].changedPaths.pop();
   await assert.rejects(prepare(), /path inventory/);
 });
@@ -131,11 +131,42 @@ test('accounts for every whole side excluded by the total source budget', async 
   assert.ok(!JSON.stringify(p).includes('c'.repeat(100)));
 });
 
+test('the blind opening follows the assessor’s picks and first citations, including an empty selection', async (t) => {
+  const e = await example(t);
+  e.fixture.comparisons['pr-19'] = { ...e.fixture.comparisons['pr-15'], pr: 19 };
+  const p = await prepareAssessment(e.root, json(e.fixture), e.intent, e.observations, hash(json(e.fixture)), 19);
+  assert.equal(p.comparison, 'pr-19');
+  const change = { id: 'other', kind: 'contract', title: 'Ranges', consequence: 'Ranges are inclusive.',
+    intentRelation: 'Affects inspection.', intentLines: [1], uncertainty: 'Execution is unknown.', question: 'Is this needed?',
+    sources: [{ commit: e.head, path: 'routine.md', startLine: 1, endLine: 1 }] };
+  const chosen = { ...change, id: 'chosen', kind: 'behaviour', title: 'Check the change', consequence: 'The last line is different.',
+    question: null, sources: [{ commit: e.head, path: 'source.txt', startLine: 6, endLine: 6 }, ...change.sources] };
+  const draft = { version: 1, caseSha256: p.caseSha256, head: p.head, contextSha256: p.contextSha256, comparison: 'pr-19',
+    changes: [change, chosen], coverage: [], opening: { introduction: 'Check a cited line.', leads: [{ id: 'chosen', linkLabel: 'See the last line' }] } };
+  const read = (opening) => readCandidate(json({ ...draft, opening }), p, { opening: true });
+  const screen = renderOpening(p, read(draft.opening));
+  assert.ok(screen.startsWith('Check a cited line.\n\n*behaviour*'));
+  assert.ok(screen.includes(`[See the last line](<https://github.com/example/synthetic/blob/${e.head}/source.txt#L6-L6>)`));
+  assert.ok(screen.indexOf('Other findings') < screen.indexOf(change.consequence));
+  assert.ok(screen.includes('Incomplete excerpts for large.txt.') && screen.includes('Assessment incomplete for source.txt.'));
+  assert.ok(screen.includes('No CI or review records were supplied'));
+  assert.match(renderOpening(p, read({ ...draft.opening, leads: [] })), /Wayline selected no change for a first inspection/);
+  assert.throws(() => readCandidate(json(draft), p), /Unexpected candidate fields/);
+  for (const leads of [[{ id: 'invented', linkLabel: 'Look here' }], [...draft.opening.leads, ...draft.opening.leads],
+    [{ id: 'chosen', linkLabel: 'https://example.org' }]]) {
+    assert.throws(() => read({ ...draft.opening, leads }), /Each lead/);
+  }
+});
+
 test('CLI rejects a label or cumulative input and needs the fixed Git objects', async (t) => {
   const { root } = await example(t);
   await assert.rejects(cli('context', root, 'private-reference.json'), (e) => e.code === 2 && /Usage/.test(e.stderr) && !e.stdout);
   await assert.rejects(cli('cumulative', root), (e) => e.code === 2 && /Usage/.test(e.stderr));
   await assert.rejects(cli('context', root), (e) => e.code === 2 && /path inventory/.test(e.stderr) && !e.stdout);
+  for (const args of [['--case', 'other', 'context', root], ['--case', 'cli-truncate-19', 'context', root, 'private-reference.json'],
+    ['--case', 'cli-truncate-19', 'report', root, 'candidate.json']]) {
+    await assert.rejects(cli(...args), (e) => e.code === 2 && /Usage/.test(e.stderr) && !e.stdout);
+  }
 });
 
 test('replays the published blind candidate and report from the frozen endpoints', async (t) => {

@@ -2,6 +2,8 @@
 
 [Issue #26](https://github.com/ajfisher/wayline/issues/26) prepares an independent comparison for [experiment #18](https://github.com/ajfisher/wayline/issues/18). Measure how many consequential changes a candidate identifies, how many it explains with relevant source, and what work a human still needs to reach a defensible decision.
 
+The fresh reading trial uses a four-file PR that AJ had never reviewed. [Wayline’s generated screen](cli-truncate-19/opening-screen.md) · [Blind run and replay](cli-truncate-19/README.md)
+
 ## AJ’s independent pass
 
 AJ completed this pass on 5 December 2026. The case findings record the review sequence, his experience using the report and the open measurements. For an independent repeat, use the one-page guide before opening the findings. [Review findings](wayline-14/pr-15/findings.md) · [Human review guide](wayline-14/review-pr-15.md)

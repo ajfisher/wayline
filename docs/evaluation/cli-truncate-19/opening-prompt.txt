@@ -1,0 +1,5 @@
+Also return an opening object with introduction and leads. Write the introduction in one or two short sentences for a reviewer who has never used this codebase. Explain what someone wants to do and what might matter when they do it. Use everyday language.
+
+Choose which changes, if any, deserve the reviewer's first inspection. Supply zero, one or two entries in leads, in your chosen order. Each entry has only id (one of your changes) and linkLabel (a short description of the decision the first source range for that change actually shows, at most 100 characters). Choose that range so a single click lets a reader judge the point. Explain a concrete consequence in the change itself. A question, a large diff or a passing check alone is no reason to promote a change.
+
+For each other change, write a consequence that stands on its own and make its title describe its first source range. Keep the introduction under 360 characters. Use the packet alone to make every selection. Return the complete JSON object once.

@@ -1,0 +1,4 @@
+case.json text eol=lf
+opening-prompt.txt text eol=lf
+candidate.json -text
+opening-screen.md text eol=lf

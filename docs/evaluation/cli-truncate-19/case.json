@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "cli-truncate-19",
+  "repository": "sindresorhus/cli-truncate",
+  "intent": {
+    "url": "https://github.com/sindresorhus/cli-truncate/issues/18",
+    "id": 1018513361,
+    "title": "Use other character (or no character) instead of elipsis",
+    "observedOn": "2026-12-06",
+    "createdAt": "2021-10-06T15:00:51Z",
+    "updatedAt": "2021-10-09T13:31:32Z",
+    "lastEditedAt": null,
+    "visibleEdits": 0,
+    "originalRevision": "unverified",
+    "bodySha256": "e2beff1c78dd365b256db06ed65c22ba624d35cd82265adb5b134e2587341989",
+    "body": "This is a great tool, but the one thing preventing me from using it the fact that in my use case i'd like the text to be truncated w/o an ellipsis.\r\n\r\nCould we have an option `truncateChar` or so that allows us replace the ellipsis with another character (or none at all)?"
+  },
+  "comparisons": {
+    "pr-19": {
+      "pr": 19,
+      "base": "42f602d1af13387515c8d6b7f02915c7021c0544",
+      "head": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+      "changedPaths": [
+        "index.d.ts",
+        "index.js",
+        "readme.md",
+        "test.js"
+      ]
+    }
+  },
+  "observations": {
+    "head": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+    "observedOn": "2026-12-06",
+    "records": [
+      {
+        "kind": "ci",
+        "summary": "GitHub returned no check runs for this commit. Whether tests ran is unknown.",
+        "link": "https://api.github.com/repos/sindresorhus/cli-truncate/commits/763bda98793c56c78fc00f80bfe1754b78e65c7d/check-runs"
+      },
+      {
+        "kind": "review",
+        "summary": "GitHub returned ten formal reviews, all on earlier commits.",
+        "link": "https://api.github.com/repos/sindresorhus/cli-truncate/pulls/19/reviews?per_page=100"
+      }
+    ],
+    "waylineTargetDiagnostic": "PR_HEAD_REPOSITORY_UNSUPPORTED",
+    "checkRunCount": 0,
+    "workflowRunCount": 0,
+    "formalReviews": [
+      {
+        "commit": "a38225162d0af9f62ececcb8e9eb2b89797337eb",
+        "id": 772905657,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "a38225162d0af9f62ececcb8e9eb2b89797337eb",
+        "id": 772906155,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "a38225162d0af9f62ececcb8e9eb2b89797337eb",
+        "id": 772923909,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "9017fd53735a1e85f2aaa1eb936012001e9e69df",
+        "id": 773088887,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "9017fd53735a1e85f2aaa1eb936012001e9e69df",
+        "id": 773089146,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "9017fd53735a1e85f2aaa1eb936012001e9e69df",
+        "id": 773089235,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "9017fd53735a1e85f2aaa1eb936012001e9e69df",
+        "id": 773089384,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "3e473e57f9ee13d75608a9b36fd894271a616e2f",
+        "id": 775560669,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "3e473e57f9ee13d75608a9b36fd894271a616e2f",
+        "id": 775560812,
+        "state": "COMMENTED"
+      },
+      {
+        "commit": "0c7b66e12c5377f633fe4b64cd765abb2e5fd351",
+        "id": 775568045,
+        "state": "COMMENTED"
+      }
+    ]
+  }
+}

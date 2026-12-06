@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "caseSha256": "3277a64666c4a249493b8a8fd9a2bbb9379e119c0243dec9e16f1d8fadeb8795",
+  "contextSha256": "6bba084edeb43395e02f96ce0b40685fba9bdf21a668ea002f964fc38ae604e5",
+  "comparison": "pr-19",
+  "head": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+  "opening": {
+    "introduction": "Someone wants to shorten terminal text using a different marker or no marker. The marker's width and the chosen truncation options can affect what fits in the available space.",
+    "leads": [
+      {
+        "id": "one-column",
+        "linkLabel": "Return the chosen marker when only one column is available"
+      },
+      {
+        "id": "word-boundary",
+        "linkLabel": "Choose the end word boundary using a fixed one-column allowance"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "id": "one-column",
+      "kind": "behaviour",
+      "title": "One-column output returns the chosen marker",
+      "consequence": "An empty marker returns no text at one column, while a marker wider than one column may exceed the requested width; this happens before checking whether the input already fits.",
+      "intentLines": [1, 3],
+      "intentRelation": "Applies the requested marker to the existing one-column shortcut, including the no-marker case.",
+      "sources": [
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "index.js",
+          "startLine": 45,
+          "endLine": 52
+        }
+      ],
+      "uncertainty": "The excerpts do not establish the intended one-column contract or runtime width of every marker.",
+      "question": "Should one-column output preserve fitting input and respect the width of an empty or wide marker?"
+    },
+    {
+      "id": "word-boundary",
+      "kind": "behaviour",
+      "title": "End word-boundary selection reserves one column",
+      "consequence": "With preferred word boundaries, an empty or wider marker uses the same boundary search as the ellipsis, potentially leaving space unused or producing output wider than requested.",
+      "intentLines": [1, 3],
+      "intentRelation": "Allows a replacement marker while retaining the original boundary calculation.",
+      "sources": [
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "index.js",
+          "startLine": 88,
+          "endLine": 91
+        },
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "index.js",
+          "startLine": 58,
+          "endLine": 60
+        }
+      ],
+      "uncertainty": "The nearest-space helper is outside the supplied excerpts; the exact output depends on its behavior and the input.",
+      "question": "Should word-boundary searches account for the selected marker's display width?"
+    },
+    {
+      "id": "custom-marker",
+      "kind": "behaviour",
+      "title": "Default marker can be replaced through an option",
+      "consequence": "Callers can choose another string or an empty string, while callers who omit the option retain the ellipsis default.",
+      "intentLines": [1, 3],
+      "intentRelation": "Directly advances the request for a replacement or no marker.",
+      "sources": [
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "index.js",
+          "startLine": 23,
+          "endLine": 31
+        },
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "index.d.ts",
+          "startLine": 54,
+          "endLine": 72
+        },
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "readme.md",
+          "startLine": 127,
+          "endLine": 145
+        }
+      ],
+      "uncertainty": "The option is typed as a string, but the supplied runtime excerpt does not validate its type.",
+      "question": null
+    },
+    {
+      "id": "middle-width",
+      "kind": "behaviour",
+      "title": "Middle truncation keeps half the columns before the marker",
+      "consequence": "A marker wider than the remaining half can make the result exceed the requested width, because the first slice is retained before the marker width is deducted from the second slice.",
+      "intentLines": [3],
+      "intentRelation": "Supports replacement strings but leaves their width relevant to middle truncation.",
+      "sources": [
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "index.js",
+          "startLine": 69,
+          "endLine": 82
+        }
+      ],
+      "uncertainty": "The exact result depends on slice-ansi behavior when the calculated second-slice start is beyond the text.",
+      "question": "Should middle truncation reduce the first slice when the marker takes more than half the available columns?"
+    },
+    {
+      "id": "examples-and-tests",
+      "kind": "routine",
+      "title": "Tests add examples using a period as the marker",
+      "consequence": "The added assertions illustrate replacement across positions and some spacing, wide-text and ANSI cases, but do not demonstrate the empty-marker example or multi-column marker behavior.",
+      "intentLines": [1, 3],
+      "intentRelation": "Provides examples for part of the requested option.",
+      "sources": [
+        {
+          "commit": "763bda98793c56c78fc00f80bfe1754b78e65c7d",
+          "path": "test.js",
+          "startLine": 47,
+          "endLine": 56
+        }
+      ],
+      "uncertainty": "Only changed excerpts are available, and the packet does not establish whether tests ran.",
+      "question": null
+    }
+  ],
+  "coverage": [
+    {
+      "path": "index.d.ts",
+      "state": "assessed",
+      "note": "The added option and examples are covered with the custom marker change; unchanged outer lines are cropped."
+    },
+    {
+      "path": "index.js",
+      "state": "assessed",
+      "note": "The changed marker handling is covered across the behavior changes; unchanged outer lines are cropped. Dependency behavior remains unassessed."
+    },
+    {
+      "path": "readme.md",
+      "state": "assessed",
+      "note": "The added option documentation is covered with the custom marker change; unchanged outer lines are cropped."
+    },
+    {
+      "path": "test.js",
+      "state": "assessed",
+      "note": "The added test block is routine validation work and is covered with its visible gaps; unchanged outer lines are cropped."
+    }
+  ]
+}
