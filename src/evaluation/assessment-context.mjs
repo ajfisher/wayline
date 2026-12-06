@@ -56,18 +56,19 @@ function excerpt(side, start, end, remaining) {
 }
 
 // The CLI supplies the bundled case and PR-specific observations. No discovery of reviewer files.
-export async function prepareAssessment(root, caseBytes, intentBytes, observations, expectedCaseSha256) {
+export async function prepareAssessment(root, caseBytes, intentBytes, observations, expectedCaseSha256, expectedPr = 15) {
   const caseSha256 = sha256(caseBytes);
   if (expectedCaseSha256 && expectedCaseSha256 !== caseSha256) {
-    throw new Error('Case bytes differ from the independent #26 baseline.');
+    throw new Error('Case bytes differ from the frozen baseline.');
   }
   const fixture = JSON.parse(decoder.decode(caseBytes));
-  const { base, head, pr, changedPaths } = fixture.comparisons['pr-15'];
+  const comparison = `pr-${expectedPr}`;
+  const { base, head, pr, changedPaths } = fixture.comparisons?.[comparison] ?? {};
   const { url, title, observedOn, originalRevision, bodySha256 } = fixture.intent;
-  if (fixture.version !== 1 || pr !== 15 || !isSha1(base) || !isSha1(head) || observations.head !== head
+  if (fixture.version !== 1 || pr !== expectedPr || !isSha1(base) || !isSha1(head) || observations.head !== head
     || !Array.isArray(changedPaths) || changedPaths.length > limits.paths || !changedPaths.every(validPath)
     || sha256(intentBytes) !== bodySha256) {
-    throw new Error('Invalid frozen PR #15 comparison, intent or observation head.');
+    throw new Error(`Invalid frozen PR #${expectedPr} comparison, intent or observation head.`);
   }
   const git = localGit(root, undefined, { committedComparison: true });
   const diff = await diffCommitted(git, ['--raw', '--no-abbrev'], base, head);
@@ -89,7 +90,7 @@ export async function prepareAssessment(root, caseBytes, intentBytes, observatio
     }
     files.push(file);
   }
-  const packet = { version: 1, comparison: 'pr-15', caseSha256, repository: fixture.repository, pr, base, head,
+  const packet = { version: 1, comparison, caseSha256, repository: fixture.repository, pr, base, head,
     intent: { url, title, observedOn, originalRevision, bodySha256, text: decoder.decode(intentBytes) }, limits,
     observations: observations.records.map(({ kind, summary, link }) => ({ kind, summary, link })),
     scope: 'Changed regular-file excerpts and recorded observations only. Unchanged dependencies, runtime behaviour, required checks and behavioural acceptance are unassessed.',

@@ -24,7 +24,7 @@ function citedExcerpt(packet, value) {
   return side?.state === 'included' && range.startLine >= side.startLine && range.endLine <= side.endLine;
 }
 
-export function readCandidate(bytes, packet) {
+export function readCandidate(bytes, packet, { opening = false } = {}) {
   requireInput(bytes.length <= 32 * 1024, 'Candidate exceeds 32 KiB.');
   let candidate;
   try {
@@ -34,7 +34,8 @@ export function readCandidate(bytes, packet) {
   }
   requireInput(candidate?.version === 1 && candidate.caseSha256 === packet.caseSha256 && candidate.comparison === packet.comparison
     && candidate.head === packet.head && candidate.contextSha256 === packet.contextSha256, 'Candidate belongs to a different case, head or packet.');
-  requireInput(onlyKeys(candidate, ['version', 'caseSha256', 'contextSha256', 'comparison', 'head', 'changes', 'coverage']),
+  const fields = ['version', 'caseSha256', 'contextSha256', 'comparison', 'head', 'changes', 'coverage'];
+  requireInput(onlyKeys(candidate, opening ? [...fields, 'opening'] : fields),
     'Unexpected candidate fields.');
   const { changes, coverage } = candidate;
   requireInput(Array.isArray(changes) && changes.length <= 8, 'Expected at most eight candidate changes.');
@@ -62,6 +63,17 @@ export function readCandidate(bytes, packet) {
       'A file with omitted source cannot claim full assessment.');
     paths.add(item.path);
   }
+  if (opening) {
+    const view = candidate.opening;
+    requireInput(onlyKeys(view, ['introduction', 'leads']) && prose(view.introduction, 360)
+      && Array.isArray(view.leads) && view.leads.length <= 2, 'Expected an introduction and at most two lead changes.');
+    const selected = new Set();
+    for (const lead of view.leads) {
+      requireInput(onlyKeys(lead, ['id', 'linkLabel']) && ids.has(lead.id) && !selected.has(lead.id) && prose(lead.linkLabel, 100),
+        'Each lead must name a distinct candidate change and describe its first source link.');
+      selected.add(lead.id);
+    }
+  }
   return candidate;
 }
 
@@ -69,6 +81,46 @@ export function readCandidate(bytes, packet) {
 const md = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
   .replace(/[\\`*_{}[\]()#!|~]/g, '\\$&');
 const rank = (c) => c.question ? 0 : ['routine', 'unclassified'].includes(c.kind) ? 2 : 1;
+
+function sourceLink(pr, { commit, path, startLine, endLine }, label) {
+  const link = committedFileLink(pr, commit, path);
+  return link ? `[${md(label)}](<${link}${/\.md$/i.test(path) ? '?plain=1' : ''}#L${startLine}-L${endLine}>)` : md(label);
+}
+
+export function renderOpening(packet, { opening, changes, coverage }) {
+  const pr = pullRequestLink(packet.repository, packet.pr);
+  const lines = [md(opening.introduction), ''];
+  const leads = new Map(opening.leads.map((lead) => [lead.id, lead.linkLabel]));
+  for (const [id, label] of leads) {
+    const change = changes.find((c) => c.id === id);
+    lines.push(`*${change.kind}* · **${md(change.title)}** ${md(change.consequence)} ${sourceLink(pr, change.sources[0], label)}`, '');
+  }
+  if (!leads.size) {
+    lines.push('Wayline selected no change for a first inspection.', '');
+  }
+
+  const { files } = packet;
+  const omitted = files.filter((f) => [f.before, f.after].some((s) => s.state === 'omitted'));
+  const cropped = files.filter((f) => [f.before, f.after].some((s) => s.omittedUnchangedLines?.length));
+  const gaps = files.filter((f) => !coverage.some((c) => c.path === f.path && c.state === 'assessed'));
+  const included = omitted.length ? `${files.length - omitted.length} of ${files.length}` : `all ${files.length}`;
+  lines.push('<details>', `<summary>Changed sections included for ${included} files.</summary>`, '',
+    `Unchanged lines around edits were trimmed in ${cropped.length} files.`,
+    ...omitted.map((f) => `- Incomplete excerpts for ${md(f.path)}.`), ...gaps.map((f) => `- Assessment incomplete for ${md(f.path)}.`), '', '</details>', '');
+  for (const record of packet.observations) {
+    lines.push(`${md(record.summary)} [${md(record.kind)} record](<${record.link}>)`, '');
+  }
+  if (!packet.observations.length) {
+    lines.push('No CI or review records were supplied for this comparison.', '');
+  }
+  const other = changes.filter((c) => !leads.has(c.id));
+  if (other.length) {
+    lines.push('<details>', '<summary>Other findings</summary>', '',
+      ...other.map((c) => `- *${c.kind}* · ${md(c.consequence)} ${sourceLink(pr, c.sources[0], c.title)}`), '', '</details>', '');
+  }
+  return [...lines, '**After one skim and one click, did the screen take you to the lines you needed? Was a change Wayline picked worth inspecting, and why?**',
+    '', '[Original assessment](candidate.json)', ''].join('\n');
+}
 
 export function renderAssessment(packet, { changes, coverage }) {
   const pr = pullRequestLink(packet.repository, packet.pr);
@@ -80,11 +132,7 @@ export function renderAssessment(packet, { changes, coverage }) {
     `[Frozen goal](${intentSnapshot}) · [Compared commits](https://github.com/${packet.repository}/compare/${base}...${head})`, '',
     'Each cited range was located in the supplied Git excerpts. Whether it supports the proposed consequence remains open for independent review.', ''];
   for (const c of [...changes].sort((a, b) => rank(a) - rank(b))) {
-    const sources = c.sources.map(({ path, commit, startLine, endLine }) => {
-      const link = committedFileLink(pr, commit, path);
-      const label = md(`${commit === base ? 'Before' : 'After'} · ${path} L${startLine}–${endLine}`);
-      return link ? `[${label}](<${link}${/\.md$/i.test(path) ? '?plain=1' : ''}#L${startLine}-L${endLine}>)` : label;
-    });
+    const sources = c.sources.map((s) => sourceLink(pr, s, `${s.commit === base ? 'Before' : 'After'} · ${s.path} L${s.startLine}–${s.endLine}`));
     const intent = c.intentLines.map((n) => `[L${n}](${intentSnapshot}?plain=1#L${n})`).join(', ');
     lines.push(`## ${md(c.title)}`, '', ...(c.question ? [`**Human question** ${md(c.question)}`, ''] : []),
       `*${c.kind}* · ${md(c.consequence)}`, '',
