@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#201923">
+  <title>Wayline · Review coding-agent changes</title>
+  <meta name="description" content="Wayline is a read-only CLI for reviewing coding-agent changes. See changed files, commit-pinned source, CI results and reviews in one report.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Wayline · Review coding-agent changes">
+  <meta property="og:description" content="See the changes, checks and reviews behind a coding agent’s pull request.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/ajfisher/wayline/d8f41325e4d0ff7f46a2dd9c0e09d744597544c4/docs/examples/3fc-pr-241-report.png">
+  <meta property="og:image:alt" content="The original Wayline review report for 3FC pull request 241">
+  <link rel="icon" href="./assets/wayline.png" type="image/png">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script src="./assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="site-header wrap">
+      <a class="wordmark" href="./" aria-label="Wayline home">
+        <img src="./assets/wayline.png" width="34" height="34" alt="">
+        Wayline
+      </a>
+      <nav aria-label="Main">
+        <a href="./example/3fc-pr-241.html">Report</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="https://github.com/ajfisher/wayline">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="intro">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">See what changed in an <span>agent’s PR.</span></h1>
+          <p>Wayline is an experimental, read-only CLI for pull request review. It groups changed files, links to source at the reviewed commit, and shows what CI and code review reported.</p>
+          <div class="actions">
+            <a class="button primary" href="./example/3fc-pr-241.html">Open example report</a>
+            <a class="button secondary" href="#quickstart">Try locally</a>
+          </div>
+        </div>
+
+        <figure class="example">
+          <a class="report-frame" href="./example/3fc-pr-241.html" aria-label="Open the Wayline HTML report for 3FC pull request 241">
+            <img
+              src="./assets/3fc-pr-241-report.png"
+              width="2688" height="1512"
+              alt="The Wayline report shows seven changed files, split between application code and tests, beside the observed checks and reviews.">
+          </a>
+          <figcaption>
+            <p>The Wayline report for a 3FC change that batches player identity reads.</p>
+            <div class="source-links">
+              <a href="https://github.com/ajfisher/3fc/pull/241">3FC PR #241</a>
+              <a href="https://github.com/ajfisher/3fc/commit/fd306038cf733c37811771c110e4762761e89a6b">Commit <code>fd306038</code></a>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <section class="quickstart wrap" id="quickstart" aria-labelledby="quickstart-title">
+      <div>
+        <h2 id="quickstart-title">Run it locally</h2>
+        <p>With Node 24+ and Git, you can inspect the Wayline checkout in offline mode. The repository guide covers running it on your own checkout and generating PR reports.</p>
+        <a class="text-link" href="https://github.com/ajfisher/wayline#try-the-inspector">Read the inspector guide</a>
+      </div>
+      <div class="terminal">
+        <div class="terminal-header">
+          <span>Shell</span>
+          <button type="button" id="copy" hidden>Copy commands</button>
+        </div>
+        <pre><code id="commands">git clone https://github.com/ajfisher/wayline.git
+cd wayline
+node scripts/inspect.mjs . --offline --base main</code></pre>
+        <p class="sr-only" id="copy-status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div>
+      <h2>Feedback from real PRs</h2>
+      <p>If you try Wayline on a PR, share what helped you decide where to look and what you still had to find by hand.</p>
+      <a class="text-link" href="https://github.com/ajfisher/wayline/issues/new">Open a GitHub issue</a>
+    </div>
+    <div class="credits">
+      <a href="https://ajfisher.me">AJ Fisher</a>
+      <a href="https://github.com/ajfisher/wayline/blob/main/LICENSE">Apache 2.0</a>
+    </div>
+  </footer>
+</body>
+</html>
