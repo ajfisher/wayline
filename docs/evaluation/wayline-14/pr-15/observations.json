@@ -1,0 +1,15 @@
+{
+  "head": "1071eb381dda24fd70860df5861bd33d0d8c4c82",
+  "records": [
+    {
+      "kind": "ci",
+      "summary": "GitHub Actions recorded a successful pull_request run for checks.yml on the selected head (workflow 392308488, run 43001987312, attempt 1). The tested tree and collection completeness are unknown.",
+      "link": "https://github.com/ajfisher/wayline/actions/runs/43001987312/attempts/1"
+    },
+    {
+      "kind": "review",
+      "summary": "The Codex App summary reported a completed review with no findings on the selected head (comment 6793130847, updated 2026-11-11T10:17:28Z). Its later editor and coverage of other review records are unverified.",
+      "link": "https://github.com/ajfisher/wayline/pull/15#issuecomment-6793130847"
+    }
+  ]
+}
