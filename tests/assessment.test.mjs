@@ -163,6 +163,10 @@ test('CLI rejects a label or cumulative input and needs the fixed Git objects', 
   await assert.rejects(cli('context', root, 'private-reference.json'), (e) => e.code === 2 && /Usage/.test(e.stderr) && !e.stdout);
   await assert.rejects(cli('cumulative', root), (e) => e.code === 2 && /Usage/.test(e.stderr));
   await assert.rejects(cli('context', root), (e) => e.code === 2 && /path inventory/.test(e.stderr) && !e.stdout);
+  for (const args of [['--case', 'other', 'context', root], ['--case', 'cli-truncate-19', 'context', root, 'private-reference.json'],
+    ['--case', 'cli-truncate-19', 'report', root, 'candidate.json']]) {
+    await assert.rejects(cli(...args), (e) => e.code === 2 && /Usage/.test(e.stderr) && !e.stdout);
+  }
 });
 
 test('replays the published blind candidate and report from the frozen endpoints', async (t) => {
