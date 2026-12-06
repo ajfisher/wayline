@@ -2,7 +2,15 @@
 
 [Open the generated screen](opening-screen.md)
 
-AJ confirmed on 6 December 2026 that he had never reviewed this PR and was unfamiliar with the codebase. We picked it because it has a separate issue explaining the user’s goal and four changed files that fit the exporter. The trial asks two separate things. Can a new reader use the screen and its links? Did Wayline independently pick anything worth inspecting? AJ’s judgement is pending. [Original issue](https://github.com/sindresorhus/cli-truncate/issues/18) · [Pinned comparison](https://github.com/sindresorhus/cli-truncate/compare/42f602d1af13387515c8d6b7f02915c7021c0544...763bda98793c56c78fc00f80bfe1754b78e65c7d)
+AJ reviewed the first generated screen after confirming that he had never reviewed this PR and was unfamiliar with the codebase. We picked it because it has a separate issue explaining the user’s goal and four changed files that fit the exporter. [Original issue](https://github.com/sindresorhus/cli-truncate/issues/18) · [Pinned comparison](https://github.com/sindresorhus/cli-truncate/compare/42f602d1af13387515c8d6b7f02915c7021c0544...763bda98793c56c78fc00f80bfe1754b78e65c7d)
+
+## AJ’s reading of the first screen
+
+The skim helped AJ find a change worth inspecting. He read the other findings and coverage, then opened the upstream PR to recover the example that explained why the change mattered. At five columns, the README shows `unicorns` becoming `unic…` by default, `unic.` with a dot, and `unico` with no marker. The issue asks for the choice of a replacement or an empty marker. [README example](https://github.com/sindresorhus/cli-truncate/blob/763bda98793c56c78fc00f80bfe1754b78e65c7d/readme.md?plain=1#L127-L146) · [Frozen issue text](https://github.com/ajfisher/wayline/blob/c026835f6dc98c4f9af746abf10a25f2117e83ed/docs/evaluation/cli-truncate-19/case.json?plain=1#L16)
+
+AJ would pair the first item under *Other findings* (callers can change the marker or leave it empty) with the second lead (the end word-boundary calculation still reserves one column). Once he saw the example, he knew why to inspect that calculation. [Marker option](https://github.com/sindresorhus/cli-truncate/blob/763bda98793c56c78fc00f80bfe1754b78e65c7d/index.js#L23-L31) · [Word-boundary decision](https://github.com/sindresorhus/cli-truncate/blob/763bda98793c56c78fc00f80bfe1754b78e65c7d/index.js#L88-L91)
+
+The candidate already cited the README at lines 127–145 as its third source for the marker option. The screen showed only that finding’s first source, the code link. This case is reviewed. The next trial tests whether a reader can say, after one skim, what someone expects to happen, where they would look first, and why. [Candidate citations](https://github.com/ajfisher/wayline/blob/61830c7eb76804836c6302d1817076f73a788345/docs/evaluation/cli-truncate-19/candidate.json?plain=1#L64-L89) · [Original rendering rule](https://github.com/ajfisher/wayline/blob/61830c7eb76804836c6302d1817076f73a788345/src/evaluation/assessment-report.mjs#L116-L120) · [First generated screen](https://github.com/ajfisher/wayline/blob/61830c7eb76804836c6302d1817076f73a788345/docs/evaluation/cli-truncate-19/opening-screen.md)
 
 ## What the assessor saw
 
