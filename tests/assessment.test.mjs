@@ -158,6 +158,46 @@ test('the blind opening follows the assessor’s picks and first citations, incl
   }
 });
 
+test('a context link and each inspection link can answer different questions with different cited ranges', async (t) => {
+  const e = await example(t);
+  const snapshot = 'https://github.com/example/trials/blob/' + e.head + '/intent.md';
+  const p = await prepareAssessment(e.root, json(e.fixture), e.intent, e.observations, hash(json(e.fixture)), 15, snapshot);
+  const code = { commit: e.head, path: 'source.txt', startLine: 6, endLine: 6 };
+  const old = { commit: e.base, path: 'deleted.txt', startLine: 1, endLine: 1 };
+  const doc = { commit: e.head, path: 'routine.md', startLine: 1, endLine: 2 };
+  const change = { id: 'example', kind: 'contract', title: 'Example', consequence: 'Readers can compare the output.',
+    intentRelation: 'Makes the requested result visible.', intentLines: [1], uncertainty: 'Execution is unknown.', question: null,
+    sources: [code, old, doc] };
+  const decision = { ...change, id: 'decision', kind: 'behaviour', title: 'Decision', sources: [doc, code] };
+  const draft = { version: 1, caseSha256: p.caseSha256, head: p.head, contextSha256: p.contextSha256, comparison: p.comparison,
+    changes: [change, decision], coverage: [] };
+  const context = { id: change.id, source: 3, linkLabel: 'See the example' };
+  const lead = { id: decision.id, source: 2, linkLabel: 'See the decision' };
+  const other = { id: change.id, source: 2, linkLabel: 'Read the previous output' };
+  const opening = { version: 2, introduction: 'Readers can check a result.', context, links: [lead, other], leadCount: 1 };
+  const read = (overrides = {}, packet = p) => readCandidate(json({ ...draft, opening: { ...opening, ...overrides } }), packet, { openingVersion: 2 });
+  const screen = renderOpening(p, read());
+  const blob = 'https://github.com/example/synthetic/blob/';
+  assert.equal(screen.split('\n')[0], `Readers can check a result. [See the example](<${blob}${e.head}/routine.md?plain=1#L1-L2>)`);
+  assert.ok(screen.split('\n')[2].endsWith(`[See the decision](<${blob}${e.head}/source.txt#L6-L6>)`));
+  assert.ok(screen.split('<summary>Other findings</summary>')[1].includes(`[Read the previous output](<${blob}${e.base}/deleted.txt#L1-L1>)`));
+  const goal = { startLine: 1, endLine: 3, linkLabel: 'Read the requested output' };
+  assert.ok(renderOpening(p, read({ context: goal })).includes(`[Read the requested output](<${snapshot}?plain=1#L1-L3>)`));
+  const unknown = renderOpening(p, read({ context: null, leadCount: 0 }));
+  assert.match(unknown, /No source was cited for the expected behaviour/);
+  assert.match(unknown, /Wayline selected no change for a first inspection/);
+  for (const invalid of [undefined, { ...context, source: 4 }, { ...goal, startLine: 2 }, { ...goal, endLine: 4 },
+    { ...goal, endLine: 0 }, { ...goal, url: 'https://example.org' }]) {
+    assert.throws(() => read({ context: invalid }), /Context must select/);
+  }
+  assert.throws(() => read({ context: goal }, { ...p, intent: { text: p.intent.text } }), /Context must select/);
+  for (const links of [[lead], [lead, lead], [other, { ...lead, id: 'invented' }], [other, { ...lead, source: 0 }],
+    [other, { ...lead, source: '1' }], [other, { ...lead, linkLabel: 'https://example.org' }]]) {
+    assert.throws(() => read({ links }), /distinct selection|link per change/);
+  }
+  assert.throws(() => read({ leadCount: 3 }), /at most two leads/);
+});
+
 test('CLI rejects a label or cumulative input and needs the fixed Git objects', async (t) => {
   const { root } = await example(t);
   await assert.rejects(cli('context', root, 'private-reference.json'), (e) => e.code === 2 && /Usage/.test(e.stderr) && !e.stdout);
